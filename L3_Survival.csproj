@@ -7,18 +7,22 @@
         <TieredCompilation>false</TieredCompilation>
     </PropertyGroup>
     <PropertyGroup>
-        <ApplicationManifest>app.manifest</ApplicationManifest>
-        <ApplicationIcon>Icon.ico</ApplicationIcon>
+        
     </PropertyGroup>
     <ItemGroup>
-        <None Remove="Icon.ico"/>
-        <None Remove="Icon.bmp"/>
+        <None Remove="Icon.ico" />
+        <None Remove="Icon.bmp" />
         <None Update="level.xml">
           <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.*"/>
-        <PackageReference Include="MonoGame.Content.Builder.Task" Version="3.8.*"/>
+        <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.6.1" />
+        <PackageReference Include="MonoGame.Content.Builder.Task" Version="3.8.*" />
+    </ItemGroup>
+    <ItemGroup>
+      <Folder Include="Content\Assets\Characters\" />
+      <Folder Include="Content\Assets\Objects\" />
+      <Folder Include="Content\Assets\UI\" />
     </ItemGroup>
 </Project>

@@ -1,0 +1,24 @@
+﻿
+#----------------------------- Global Properties ----------------------------
+
+/outputDir:bin/$(Platform)
+/intermediateDir:obj/$(Platform)
+/platform:DesktopGL
+/config:
+/profile:Reach
+/compress:False
+
+#-------------------------------- References --------------------------------
+
+#-------------------------------- Content -----------------------------------
+
+#begin Assets/Backgrounds/Menu.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:Assets/Backgrounds/Menu.png
+
+
+#begin Fonts/GameFont.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/build:Fonts/GameFont.spritefont
