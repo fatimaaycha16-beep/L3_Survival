@@ -1,26 +1,26 @@
-﻿<joueur xmlns="http://www.univ-grenoble-alpes.fr/l3miage/joueur"
-        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-        xsi:schemaLocation="http://www.univ-grenoble-alpes.fr/l3miage/joueur ../xsd/joueur.xsd"
-        idJ=" ">
-    <pseudo> </pseudo>
+﻿<joueur xmlns = "http://www.univ-grenoble-alpes.fr/l3miage/joueur"
+        xmlns:xsi = "http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation = "http://www.univ-grenoble-alpes.fr/l3miage/joueur ../xsd/joueur.xsd"
+        idJ="01">
+    <pseudo>Hero01</pseudo>
     <parties>
-        <partie idP=" " statut=" ">
-            <date> </date>
-            <score> </score>
-            <duree> </duree>
+        <partie idP="01" statut="enCours">
+            <date>2026-06-06T12:00:00</date>
+            <score>100</score>
+            <duree>30</duree>
             <progression>
-                <epreuveCourante> </epreuveCourante>
-                <viesRestantes> </viesRestantes>
-                <offreCollectee> </offreCollectee>
-                <offreCollectee> </offreCollectee>
-                <indicesObtenus> </indicesObtenus>
-                <codeSecret> </codeSecret>
+                <epreuveCourante>01</epreuveCourante>
+                <viesRestantes>3</viesRestantes>
+                <offreCollectee>01</offreCollectee>
+                <offreCollectee>02</offreCollectee>
+                <indicesObtenus>1</indicesObtenus>
+                <codeSecret>123</codeSecret>
             </progression>
-            <resultat epreuve=" ">
-                <reussie> </reussie>
-                <viesPerdues> </viesPerdues>
-                <erreurs> </erreurs>
-                <duree> </duree>
+            <resultat epreuve="01">
+                <reussie>true</reussie>
+                <viesPerdues>0</viesPerdues>
+                <erreurs>0</erreurs>
+                <duree>10</duree>
             </resultat>
         </partie>
     </parties>

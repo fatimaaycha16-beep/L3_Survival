@@ -1,76 +1,75 @@
 ﻿<?xml version="1.0" encoding="UTF-8" ?>
 <jeu xmlns="http://www.univ-grenoble-alpes.fr/l3miage/jeu"
      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+     xmlns:j="http://www.univ-grenoble-alpes.fr/l3miage/jeu"
      xsi:schemaLocation="http://www.univ-grenoble-alpes.fr/l3miage/jeu ../XSD/jeu.xsd">
 
-    <titre> </titre>
-    <viesInitiales> </viesInitiales>
-
-    <Monde numero="">
-        <nomM> </nomM>
-        <epreuves>
-            <nomE> </nomE>
-            <ordre> </ordre>
-            <intro> </intro>
-            <course idE="">
-                <offresMin> </offresMin>
-                <seuilVitesse2> </seuilVitesse2>
-                <seuilVitesse3> </seuilVitesse3>
-
-                <offres>
-                    <offre idO="">
-                        <poste> </poste>
-                        <exigence competence=""> </exigence>
-                    </offre>
-                </offres>
-
-                <obstacles>
-                    <obstacle type=""> </obstacle>
-                </obstacles>
-            </course>
-
-            <atelierCV idE="">
-                <tempsParCV> </tempsParCV>
-
-                <competences>
-                    <competence idC="" piege="" affichage="">
-                        <nomC> </nomC>
-                    </competence>
-                </competences>
-            </atelierCV>
-
-            <Entretien idE="">
-                <Recruteur>
-                    <jaugeMax> </jaugeMax>
-                    <humeur> </humeur>
-                </Recruteur>
-            </Entretien>
-
-            <EpreuvePorte idE=""> </EpreuvePorte>
-
-            <EpreuveExamen idE="">
-                <theme> </theme>
-                <enonce> </enonce>
-                <reponse> </reponse>
-                <indice> </indice>
-            </EpreuveExamen>
-            
-        </epreuves>
+    <titre>L3_Survival</titre>
+    <viesInitiales>3</viesInitiales>
+    
+    <monde numero="01">
+        <nomM>Bayou</nomM>
+  
+        <epreuve xsi:type="j:AtelierCV" idE="01">
+            <nomE>Atelier</nomE>
+            <ordre>1</ordre>
+            <intro>Création du CV</intro>
+            <tempsParCV>30</tempsParCV>
+            <competences>
+                <competence idC="01" piege="false" affichage="logo">
+                    <nomC>Developpeur</nomC>
+                </competence>
+            </competences>
+        </epreuve>
         
-        <MondeExamens>
-            
-            <salleExamen>
-                    <nomS> </nomS>
-                    <objets>
-                        <objet idObj="" type="">
-                            <nomObj> </nomObj>
-                            <message> </message>
-                        </objet>
-                    </objets>
-            </salleExamen>
-            
-        </MondeExamens>  
+        <epreuve xsi:type="j:Course" idE="02">
+            <nomE>CourseObstacle</nomE>
+            <ordre>2</ordre>
+            <intro>Bienvenue</intro>
+            <offresMin>1</offresMin>
+            <seuilVitesse2>5</seuilVitesse2>
+            <seuilVitesse3>10</seuilVitesse3>
+
+            <offres>
+                <offre idO = "01"> <poste> Dev </poste> <exigence competence ="01"/> <exigence competence = "01"/> <exigence competence ="01"/> </offre>
+                <offre idO = "02"> <poste> Dev </poste> <exigence competence="01"/> <exigence competence="01"/> <exigence competence ="01"/> </offre>
+                <offre idO ="03"> <poste> Dev </poste> <exigence competence = "01"/> <exigence competence ="01"/> <exigence competence ="01"/> </offre>
+                <offre idO ="04"> <poste> Dev </poste> <exigence competence = "01"/> <exigence competence= "01"/> <exigence competence ="01"/> </offre>
+                <offre idO ="05"> <poste> Dev </poste> <exigence competence ="01"/> <exigence competence = "01"/> <exigence competence ="01"/> </offre>
+                <offre idO = "06"> <poste> Dev </poste> <exigence competence ="01"/> <exigence competence ="01"/> <exigence competence ="01"/> </offre>
+                <offre idO ="07"> <poste> Dev </poste> <exigence competence ="01"/> <exigence competence="01"/> <exigence competence ="01"/> </offre>
+                <offre idO ="08"> <poste> Dev </poste> <exigence competence ="01"/> <exigence competence="01"/> <exigence competence ="01"/> </offre>
+                <offre idO = "09"> <poste> Dev </poste> <exigence competence ="01"/> <exigence competence="01"/> <exigence competence ="01"/> </offre>
+            </offres>
+
+            <obstacles>
+                <objet type="dossier"/>
+            </obstacles>
+        </epreuve>
+    </monde>
+    
+    <monde xsi:type="j:MondeExamens" numero="02">
+        <nomM>Campus</nomM>
         
-    </Monde>
+        <salleExamen idS="01">
+            <nomS>SalleInfo</nomS>
+            <objets>
+                <objet idObj="01" type="bureau">
+                    <nomObj>BureauPrincipal</nomObj>
+                    <message>Trouve</message>
+                </objet>
+            </objets>
+        </salleExamen>
+
+        <epreuve xsi:type="j:EpreuveExamen" idE="03" objet="01">
+            <nomE>ExamenFinal</nomE>
+            <ordre>1</ordre>
+            <intro>Attention</intro>
+            <theme>tri</theme>
+            <enonce>Trier</enonce>
+            <reponse>Code</reponse>
+            <indice>Indice1</indice>
+        </epreuve>
+    </monde>
 
 </jeu>
