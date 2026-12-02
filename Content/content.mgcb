@@ -22,3 +22,8 @@
 /importer:FontDescriptionImporter
 /processor:FontDescriptionProcessor
 /build:Fonts/GameFont.spritefont
+
+#begin Assets/Characters/chat.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:Assets/Characters/chat.png
