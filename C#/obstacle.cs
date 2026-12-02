@@ -1,18 +1,21 @@
 ﻿using Microsoft.Xna.Framework;
 
-namespace L3_Survival;
-
-public class Obstacle : entity
+namespace L3_Survival
 {
-    public Obstacle(Vector2 position, int largeur, int hauteur)
+    public class Obstacle : Entity
     {
-        Position = position;
-        Largeur = largeur;
-        Hauteur = hauteur;
-    }
+        public string TypeObstacle { get; set; } // "dossier" ou "bug" selon jeu.xsd
 
-    public bool Touche(Entite autre)
-    {
-        return Zone.Intersects(autre.Zone);
+        public Obstacle(float x, float y, int width, int height, string typeObstacle = "dossier")
+            : base(x, y, width, height)
+        {
+            TypeObstacle = typeObstacle;
+        }
+
+        public void Update(GameTime gameTime, float vitesseX)
+        {
+            float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
+            Position = new Vector2(Position.X - vitesseX * dt * 60f, Position.Y);
+        }
     }
 }

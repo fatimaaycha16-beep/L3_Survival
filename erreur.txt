@@ -1,0 +1,8 @@
+Microsoft.Xna.Framework.Content.ContentLoadException: Could not load sky1 asset!
+   at Microsoft.Xna.Framework.Content.ContentManager.ReadAsset[T](String assetName, Action`1 recordDisposableObject)
+   at Microsoft.Xna.Framework.Content.ContentManager.Load[T](String assetName)
+   at L3_Survival.Game1.LoadContent() in C:\Users\USER\RiderProjects\L3_Survival\C#\Game1.cs:line 69
+   at L3_Survival.Game1.Initialize() in C:\Users\USER\RiderProjects\L3_Survival\C#\Game1.cs:line 57
+   at Microsoft.Xna.Framework.Game.DoInitialize()
+   at Microsoft.Xna.Framework.Game.Run(GameRunBehavior runBehavior)
+   at L3_Survival.Program.Main() in C:\Users\USER\RiderProjects\L3_Survival\C#\Program.cs:line 14
