@@ -27,3 +27,8 @@
 /importer:TextureImporter
 /processor:TextureProcessor
 /build:Assets/Characters/chat.png
+
+#begin Assets/Characters/ChatAnimations.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:Assets/Characters/ChatAnimations.png

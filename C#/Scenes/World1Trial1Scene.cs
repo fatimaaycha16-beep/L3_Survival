@@ -10,6 +10,7 @@ namespace L3_Survival.Scenes
         private Texture2D _pixel;
         private Joueur _joueur;
         private Texture2D _chat;
+        private Texture2D _chatAnimations;
 
         public World1Trial1Scene(Game1 game) : base(game)
         {
@@ -26,6 +27,10 @@ namespace L3_Survival.Scenes
 
             // Création du joueur
             _joueur = new Joueur();
+            
+            _chatAnimations = Game.Content.Load<Texture2D>(
+                "Assets/Characters/ChatAnimations"
+            );
         }
 
         public override void Update(GameTime gameTime)
@@ -45,10 +50,15 @@ namespace L3_Survival.Scenes
             );
 
             // Dessiner le joueur
+            
+            Rectangle rectangleSource = new Rectangle(704, 150, 208, 150);
             _spriteBatch.Draw(
-                _chat,
-                _joueur.Bounds,
-                Color.White
+                   
+                        _chatAnimations,
+                        _joueur.Bounds,
+                        rectangleSource,
+                        Color.White
+                    
             );
 
             _spriteBatch.End();
@@ -59,6 +69,7 @@ namespace L3_Survival.Scenes
             _spriteBatch?.Dispose();
             _pixel?.Dispose();
             _chat?.Dispose();
+            _chatAnimations?.Dispose();
         }
     }
 }
