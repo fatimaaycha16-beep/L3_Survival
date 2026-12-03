@@ -60,6 +60,12 @@ namespace L3_Survival.Scenes
                         Color.White
                     
             );
+            
+            _spriteBatch.Draw(
+                _chat,
+                _joueur.Bounds,
+                Color.White
+            );
 
             _spriteBatch.End();
         }
