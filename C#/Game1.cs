@@ -25,36 +25,45 @@ namespace L3_Survival
         private Texture2D heartEmpty;
         private Texture2D catWalk;
 
-        // Décor qui défile (ta classe Background)
+        // D�cor qui d�file (ta classe Background)
         private Background fondBatiments;
         private Background fondArbres;
         private Texture2D ground;
 
-        // ===== Dimensions et règles du HTML =====
+        // ===== Dimensions et r�gles du jeu =====
         private const int Largeur = 850;
         private const int Hauteur = 500;
         private const int SolY = 380;
         private const float DistanceFin = 3600f;
-        private const int OffresMin = 3;
-        private const int NbOffres = 9;
-        private const int NbObstacles = 14;
-        private const float EchelleArbres = 0.95f;   // arbres 5 % plus petits
-        private const float EchelleBug = 1.0f;       // 1.0 = taille du HTML (34 x 28), mets 1.3 pour plus grand
 
-        // vitesse selon le niveau V1 / V2 / V3 (case 0 inutilisée)
+        private int OffresMin = 3;
+        private int NbOffres = 9;
+        private int NbObstacles = 14;
+
+        private int seuilVitesse2 = 3;
+        private int seuilVitesse3 = 6;
+
+        private JeuXml donneesJeu;
+
+        private const float EchelleArbres = 0.95f;
+        private const float EchelleBug = 1.0f;
+
+        // vitesse selon le niveau V1 / V2 / V3 (case 0 inutilis�e)
         private static readonly float[] VitessesNiveau = { 0f, 3.2f, 4.8f, 6.8f };
+
         private static readonly int[] HauteursOffres = { 310, 275, 245 };
+
         private static readonly string[] Postes =
             { "Dev Web", "Data", "Cyber", "Dev Java", "Cloud", "Mobile", "IA", "DevOps", "Admin BDD" };
 
-        // ===== État de la partie =====
+        // ===== �tat de la partie =====
         private int vies = 3;
         private int offresCollectees = 0;
         private float vitesse = 3.2f;
         private float distance = 0f;
         private int tick = 0;
         private int invincibilite = 0;
-        private float solDecalage = 0f;   // défilement du sol
+        private float solDecalage = 0f;
         private int tickMarche = 0;
         private int basPrecedent = SolY;
 
@@ -63,11 +72,11 @@ namespace L3_Survival
 
         private readonly Random hasard = new Random();
 
-        // Objets du niveau + leur position dans le "monde" (comme dans le HTML)
+        // Objets du niveau + leur position dans le monde
         private readonly List<Obstacle> obstacles = new();
         private readonly List<float> obstaclesMondeX = new();
         private readonly List<float> obstaclesPhase = new();
-        private readonly List<bool> obstaclesTouches = new();   // true = cet obstacle t'a déjà touché
+        private readonly List<bool> obstaclesTouches = new();
         private readonly List<Offre> offres = new();
         private readonly List<float> offresMondeX = new();
         private readonly List<int> offresBaseY = new();
@@ -84,15 +93,32 @@ namespace L3_Survival
 
         protected override void Initialize()
         {
-            // Chat du HTML : centre en x = 100, boîte de collision 22 x 34
+            string cheminXML = Path.Combine(
+                AppContext.BaseDirectory,
+                "XML",
+                "jeu.xml"
+            );
+
+            donneesJeu = JeuXml.Charger(cheminXML);
+
+            vies = int.Parse(donneesJeu.LireValeur("viesInitiales"));
+
+            
+            OffresMin = donneesJeu.LireDansCourse("offresMin", 3);
+            NbOffres = donneesJeu.NombreOffres();
+
+            seuilVitesse2 = donneesJeu.LireDansCourse("seuilVitesse2", 3);
+            seuilVitesse3 = donneesJeu.LireDansCourse("seuilVitesse3", 6);
+
             joueur = new Joueur(89, SolY - 34, 22, 34, SolY);
+
             CreerNiveau();
 
             base.Initialize();
         }
 
         // Charge une image : d'abord avec MGCB (Content.Load), sinon le PNG directement.
-        // Si elle est introuvable, on l'écrit dans le terminal (plus de silence !).
+        // Si elle est introuvable, on l'�crit dans le terminal.
         private Texture2D ChargerImage(string nom)
         {
             try
@@ -116,7 +142,7 @@ namespace L3_Survival
                     using FileStream flux = File.OpenRead(trouves[0]);
                     Texture2D t = Texture2D.FromStream(GraphicsDevice, flux);
 
-                    // FromStream ne "premultiplie" pas : on le fait pour éviter les contours sombres
+                    // FromStream ne "premultiplie" pas : on le fait pour �viter les contours sombres
                     Color[] data = new Color[t.Width * t.Height];
                     t.GetData(data);
                     for (int i = 0; i < data.Length; i++)
@@ -147,11 +173,11 @@ namespace L3_Survival
             heartEmpty = ChargerImage("icon_heart_empty");
             catWalk = ChargerImage("cat_walk_side");
 
-            Texture2D batiments = ChargerImage("building_strip");   // 1040 x 190
-            Texture2D arbres = ChargerImage("tree_strip");          // 300 x 100
-            Texture2D sol = ChargerImage("ground1");                // 150 x 132
+            Texture2D batiments = ChargerImage("building_strip");
+            Texture2D arbres = ChargerImage("tree_strip");
+            Texture2D sol = ChargerImage("ground1");
 
-            // Vitesses de défilement du HTML : bâtiments 0.25, arbres 0.5, sol 1
+            // Vitesses de d�filement du HTML : b�timents 0.25, arbres 0.5, sol 1
             if (batiments != null)
                 fondBatiments = new Background(batiments, SolY - batiments.Height, 0.25f, Largeur);
             if (arbres != null)
@@ -164,7 +190,7 @@ namespace L3_Survival
             Window.Title = "L3 Survival";
         }
 
-        // ---------- Niveau : mêmes formules que le HTML ----------
+        // ---------- Niveau ----------
         private void CreerNiveau()
         {
             obstacles.Clear();
@@ -175,7 +201,7 @@ namespace L3_Survival
             offresMondeX.Clear();
             offresBaseY.Clear();
 
-            // 14 obstacles : dossier (fixe) puis bug (mobile), en alternance
+            // 14 obstacles : dossier puis bug, en alternance
             for (int i = 0; i < NbObstacles; i++)
             {
                 bool estBug = i % 2 == 1;
@@ -188,10 +214,10 @@ namespace L3_Survival
                 obstaclesTouches.Add(false);
             }
 
-            // 9 offres (enveloppes) 46 x 32 à trois hauteurs différentes
+            // Offres : nombre r�cup�r� depuis le XML
             for (int i = 0; i < NbOffres; i++)
             {
-                offres.Add(new Offre(0, 0, 46, 32, Postes[i]));
+                offres.Add(new Offre(0, 0, 46, 32, Postes[i % Postes.Length]));
                 offresMondeX.Add(450 + i * 330 + (float)hasard.NextDouble() * 40f);
                 offresBaseY.Add(HauteursOffres[i % 3]);
             }
@@ -199,12 +225,12 @@ namespace L3_Survival
 
         private int Niveau()
         {
-            if (offresCollectees >= 6) return 3;
-            if (offresCollectees >= 3) return 2;
+            if (offresCollectees >= seuilVitesse3) return 3;
+            if (offresCollectees >= seuilVitesse2) return 2;
             return 1;
         }
 
-        // Place tous les objets à l'écran selon la distance (x = xMonde - distance + 100)
+        // Place tous les objets � l'�cran selon la distance
         private void PlacerObjets(float d, int niveau)
         {
             for (int i = 0; i < obstacles.Count; i++)
@@ -224,7 +250,7 @@ namespace L3_Survival
             for (int i = 0; i < offres.Count; i++)
             {
                 float ox = offresMondeX[i] - d + 100;
-                float oy = offresBaseY[i];   // les enveloppes ne bougent plus
+                float oy = offresBaseY[i];
 
                 offres[i].Position = new Vector2(ox - 23, oy - 16);
             }
@@ -274,9 +300,9 @@ namespace L3_Survival
                 if (!obstaclesTouches[i] && joueur.Bounds.Intersects(obstacles[i].Bounds))
                 {
                     obstaclesTouches[i] = true;
-                    vies--;                                                // -1 coeur
-                    offresCollectees = Math.Max(0, offresCollectees - 1);  // -1 offre
-                    invincibilite = 30;                                    // effet discret
+                    vies--;
+                    offresCollectees = Math.Max(0, offresCollectees - 1);
+                    invincibilite = 30;
 
                     if (vies <= 0)
                     {
@@ -300,7 +326,7 @@ namespace L3_Survival
                 }
             }
 
-            // 5) le décor défile
+            // 5) le d�cor d�file
             fondBatiments?.Update(gameTime, vitesse);
             fondArbres?.Update(gameTime, vitesse);
             solDecalage = (solDecalage + vitesse * dt * 60f) % 150f;
@@ -314,7 +340,7 @@ namespace L3_Survival
                 if (offresCollectees >= OffresMin)
                     victoire = true;
                 else
-                    defaite = true;   // pas assez d'offres
+                    defaite = true;
             }
 
             Window.Title =
@@ -341,16 +367,16 @@ namespace L3_Survival
 
             spriteBatch.Begin(samplerState: SamplerState.PointClamp);
 
-            // Ciel (jusqu'au sol)
+            // Ciel
             if (sky != null)
                 spriteBatch.Draw(sky, new Rectangle(0, 0, Largeur, SolY), Color.White);
 
-            // Décor
+            // Dcor
             fondBatiments?.Draw(spriteBatch);
             fondArbres?.Draw(spriteBatch);
             DessinerSol();
 
-            // Drapeau d'arrivée : x = fin - distance + 100, 130 de haut
+            // Drapeau d'arrive
             float xDrapeau = DistanceFin - distance + 100;
             if (flag != null && xDrapeau > -100 && xDrapeau < Largeur + 100)
             {
@@ -373,11 +399,10 @@ namespace L3_Survival
             for (int k = 0; k < obstacles.Count; k++)
             {
                 Obstacle obs = obstacles[k];
-                Color couleur = obstaclesTouches[k] ? Color.White * 0.45f : Color.White;   // déjà touché = plus pâle
+                Color couleur = obstaclesTouches[k] ? Color.White * 0.45f : Color.White;
 
                 if (obs.TypeObstacle == "bug" && bug != null)
                 {
-                    // une seule image : on la fait "trottiner" de 2 pixels
                     int saut = (tick / 8) % 2 == 0 ? 0 : -2;
                     Rectangle r = obs.Bounds;
                     r.Y += saut;
@@ -393,21 +418,21 @@ namespace L3_Survival
 
             DessinerChat();
 
-            // Cœurs : (14 + 34 i, 8), 28 x 28
-            for (int i = 0; i < 3; i++)
+            // C�urs
+            for (int i = 0; i < viesInitialesXML(); i++)
             {
                 Texture2D coeur = i < vies ? heartFull : heartEmpty;
                 if (coeur != null)
                     spriteBatch.Draw(coeur, new Rectangle(14 + i * 34, 8, 28, 28), Color.White);
             }
 
-            // Barre de progression en bas (comme le HTML)
+            // Barre de progression en bas
             spriteBatch.Draw(pixel, new Rectangle(30, 486, 790, 8), Color.Black);
             spriteBatch.Draw(pixel,
                 new Rectangle(30, 486, (int)(790 * MathHelper.Clamp(distance / DistanceFin, 0f, 1f)), 8),
                 new Color(0xff, 0xd2, 0x3f));
 
-            // Écran de fin (le message est écrit dans le titre de la fenêtre)
+            // �cran de fin
             if (victoire || defaite)
             {
                 Color fond = victoire ? new Color(20, 80, 40) : new Color(90, 20, 20);
@@ -419,15 +444,19 @@ namespace L3_Survival
             base.Draw(gameTime);
         }
 
+        private int viesInitialesXML()
+        {
+            return donneesJeu == null ? 3 : int.Parse(donneesJeu.LireValeur("viesInitiales"));
+        }
+
         private void DessinerSol()
         {
-            // terre de secours (couleur du HTML) au cas où l'image du sol manque
+            // terre de secours au cas o� l'image du sol manque
             spriteBatch.Draw(pixel, new Rectangle(0, SolY, Largeur, Hauteur - SolY), new Color(0xd9, 0xc9, 0xa3));
 
             if (ground == null)
                 return;
 
-            // image d'origine (64 x 64) : on découpe l'intérieur ; image préparée (150 x 132) : on la prend entière
             Rectangle? source = ground.Width == 64 ? new Rectangle(7, 8, 50, 44) : null;
             const int largeurTuile = 150;
             const int hauteurTuile = 132;
@@ -440,7 +469,7 @@ namespace L3_Survival
         {
             Rectangle b = joueur.Bounds;
 
-            // juste un peu transparent après un choc (effet discret)
+            // juste un peu transparent apr�s un choc
             Color couleurChat = invincibilite > 0 ? Color.White * 0.6f : Color.White;
 
             if (catWalk == null)
@@ -456,7 +485,7 @@ namespace L3_Survival
             int largeurFrame = catWalk.Width / nombreFrames;
 
             // Au sol : animation des 4 frames.
-            // En saut : première frame fixe.
+            // En saut : premi�re frame fixe.
             int frame = EstAuSol() ? (tickMarche / 8) % nombreFrames : 0;
 
             Rectangle source = new Rectangle(
@@ -471,7 +500,7 @@ namespace L3_Survival
 
         private void Recommencer()
         {
-            vies = 3;
+            vies = viesInitialesXML();
             offresCollectees = 0;
             vitesse = VitessesNiveau[1];
             distance = 0f;
