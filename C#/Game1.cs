@@ -4,75 +4,79 @@ using Microsoft.Xna.Framework.Input;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Xml;
 
 namespace L3_Survival
 {
     public class Game1 : Game
     {
-        // ================= RÉGLAGES (tu peux modifier ces valeurs) =================
-        private const int LargeurEcran = 800;
-        private const int HauteurEcran = 480;
-        private const int SolY = 400;                 // hauteur du sol
-        private const int ViesMax = 3;                // 3 cœurs maximum
-
-        private const float HauteurBatiments = 150f;  // plus petit = plus loin
-        private const float EspaceEntreBatiments = 120f;
-        private const float VitesseCiel = 0.3f;
-        private const float VitesseBatiments = 1f;
-        private const float VitesseSol = 5f;
-        private const float MultiplicateurMax = 2.5f;
-        // ===========================================================================
-
         private GraphicsDeviceManager graphics;
         private SpriteBatch spriteBatch;
 
         private Joueur joueur;
         private Texture2D pixel;
-        private Texture2D texCoeur;
 
-        private Texture2D texSky;
-        private Texture2D texBuilding;
-        private Texture2D texGround;
-        private Texture2D texObstacle;
-        private Texture2D texEnvelope;
+        // Images
+        private Texture2D sky;
+        private Texture2D book;
+        private Texture2D bug;
+        private Texture2D envelope;
+        private Texture2D flag;
+        private Texture2D heartFull;
+        private Texture2D heartEmpty;
+        private Texture2D catWalk;
 
-        private Background fondSky;
-        private Background fondBuilding;
-        private Background fondGround;
+        // Décor qui défile (ta classe Background)
+        private Background fondBatiments;
+        private Background fondArbres;
+        private Texture2D ground;
 
+        // ===== Dimensions et règles du HTML =====
+        private const int Largeur = 850;
+        private const int Hauteur = 500;
+        private const int SolY = 380;
+        private const float DistanceFin = 3600f;
+        private const int OffresMin = 3;
+        private const int NbOffres = 9;
+        private const int NbObstacles = 14;
+        private const float EchelleArbres = 0.95f;   // arbres 5 % plus petits
+        private const float EchelleBug = 1.0f;       // 1.0 = taille du HTML (34 x 28), mets 1.3 pour plus grand
+
+        // vitesse selon le niveau V1 / V2 / V3 (case 0 inutilisée)
+        private static readonly float[] VitessesNiveau = { 0f, 3.2f, 4.8f, 6.8f };
+        private static readonly int[] HauteursOffres = { 310, 275, 245 };
+        private static readonly string[] Postes =
+            { "Dev Web", "Data", "Cyber", "Dev Java", "Cloud", "Mobile", "IA", "DevOps", "Admin BDD" };
+
+        // ===== État de la partie =====
+        private int vies = 3;
+        private int offresCollectees = 0;
+        private float vitesse = 3.2f;
+        private float distance = 0f;
+        private int tick = 0;
+        private int invincibilite = 0;
+        private float solDecalage = 0f;   // défilement du sol
+        private int tickMarche = 0;
+        private int basPrecedent = SolY;
+
+        private bool victoire = false;
+        private bool defaite = false;
+
+        private readonly Random hasard = new Random();
+
+        // Objets du niveau + leur position dans le "monde" (comme dans le HTML)
         private readonly List<Obstacle> obstacles = new();
+        private readonly List<float> obstaclesMondeX = new();
+        private readonly List<float> obstaclesPhase = new();
+        private readonly List<bool> obstaclesTouches = new();   // true = cet obstacle t'a déjà touché
         private readonly List<Offre> offres = new();
-        private readonly Random rng = new();
-
-        private int vies = ViesMax;
-        private int viesDepart = ViesMax;
-        private int scoreOffres = 0;
-        private float multiplicateurVitesse = 1f;
-        private bool gameOver = false;
-
-        private string titreJeu = "L3 Survival";
-        private string nomMonde = "Monde 1";
-        private string nomEpreuve = "Course";
-
-        // Dessin d'un cœur en pixel art (X = pixel plein)
-        private static readonly string[] MotifCoeur =
-        {
-            ".XX...XX.",
-            "XXXX.XXXX",
-            "XXXXXXXXX",
-            "XXXXXXXXX",
-            ".XXXXXXX.",
-            "..XXXXX..",
-            "...XXX...",
-            "....X...."
-        };
+        private readonly List<float> offresMondeX = new();
+        private readonly List<int> offresBaseY = new();
 
         public Game1()
         {
             graphics = new GraphicsDeviceManager(this);
-            graphics.PreferredBackBufferWidth = LargeurEcran;
-            graphics.PreferredBackBufferHeight = HauteurEcran;
+            graphics.PreferredBackBufferWidth = Largeur;
+            graphics.PreferredBackBufferHeight = Hauteur;
 
             Content.RootDirectory = "Content";
             IsMouseVisible = true;
@@ -80,234 +84,408 @@ namespace L3_Survival
 
         protected override void Initialize()
         {
-            CreerElements();
+            // Chat du HTML : centre en x = 100, boîte de collision 22 x 34
+            joueur = new Joueur(89, SolY - 34, 22, 34, SolY);
+            CreerNiveau();
+
             base.Initialize();
         }
 
-        // Crée (ou recrée) le joueur, les obstacles et les offres
-        private void CreerElements()
+        // Charge une image : d'abord avec MGCB (Content.Load), sinon le PNG directement.
+        // Si elle est introuvable, on l'écrit dans le terminal (plus de silence !).
+        private Texture2D ChargerImage(string nom)
         {
-            joueur = new Joueur(100, SolY - 40, 40, 40, SolY);
+            try
+            {
+                return Content.Load<Texture2D>(nom);
+            }
+            catch
+            {
+                // plan B : PNG direct
+            }
 
-            obstacles.Clear();
-            obstacles.Add(new Obstacle(550, SolY - 45, 55, 45, "dossier"));
-            obstacles.Add(new Obstacle(950, SolY - 45, 55, 45, "bug"));
+            foreach (string racine in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
+            {
+                string dossier = Path.Combine(racine, "Content");
+                if (!Directory.Exists(dossier))
+                    continue;
 
-            offres.Clear();
-            offres.Add(new Offre(350, SolY - 95, 45, 35, "Offre MIAGE"));
-            offres.Add(new Offre(750, SolY - 120, 45, 35, "Alternance"));
-        }
+                string[] trouves = Directory.GetFiles(dossier, nom + ".png", SearchOption.AllDirectories);
+                if (trouves.Length > 0)
+                {
+                    using FileStream flux = File.OpenRead(trouves[0]);
+                    Texture2D t = Texture2D.FromStream(GraphicsDevice, flux);
 
-        private void Reinitialiser()
-        {
-            vies = viesDepart;
-            scoreOffres = 0;
-            multiplicateurVitesse = 1f;
-            gameOver = false;
-            CreerElements();
-            MettreAJourTitre();
+                    // FromStream ne "premultiplie" pas : on le fait pour éviter les contours sombres
+                    Color[] data = new Color[t.Width * t.Height];
+                    t.GetData(data);
+                    for (int i = 0; i < data.Length; i++)
+                        data[i] = Color.FromNonPremultiplied(data[i].ToVector4());
+                    t.SetData(data);
+
+                    return t;
+                }
+            }
+
+            Console.WriteLine("[IMAGE MANQUANTE] " + nom);
+            return null;
         }
 
         protected override void LoadContent()
         {
             spriteBatch = new SpriteBatch(GraphicsDevice);
 
-            ChargerInfosXml();
-
             pixel = new Texture2D(GraphicsDevice, 1, 1);
             pixel.SetData(new[] { Color.White });
 
-            texCoeur = CreerTextureCoeur();
+            sky = ChargerImage("sky1");
+            book = ChargerImage("Obstacle (2)");
+            bug = ChargerImage("bug");
+            envelope = ChargerImage("envelope");
+            flag = ChargerImage("finish_flag");
+            heartFull = ChargerImage("icon_heart_full");
+            heartEmpty = ChargerImage("icon_heart_empty");
+            catWalk = ChargerImage("cat_walk_side");
 
-            texSky = Content.Load<Texture2D>("sky1");
-            texBuilding = Content.Load<Texture2D>("building");
-            texGround = Content.Load<Texture2D>("ground");
-            texObstacle = Content.Load<Texture2D>("Obstacle (2)");
-            texEnvelope = Content.Load<Texture2D>("envelope");
+            Texture2D batiments = ChargerImage("building_strip");   // 1040 x 190
+            Texture2D arbres = ChargerImage("tree_strip");          // 300 x 100
+            Texture2D sol = ChargerImage("ground1");                // 150 x 132
 
-            // Ciel : l'image entière est ajustée à la hauteur de la fenêtre
-            float echelleCiel = HauteurEcran / (float)texSky.Height;
-            fondSky = new Background(texSky, 0f, VitesseCiel, echelleCiel, LargeurEcran);
+            // Vitesses de défilement du HTML : bâtiments 0.25, arbres 0.5, sol 1
+            if (batiments != null)
+                fondBatiments = new Background(batiments, SolY - batiments.Height, 0.25f, Largeur);
+            if (arbres != null)
+                fondArbres = new Background(arbres, SolY - arbres.Height * EchelleArbres, 0.5f, Largeur, EchelleArbres);
+            ground = sol;
 
-            // Bâtiments : plus petits, espacés, légèrement bleutés et lents = effet de distance
-            float echelleBatiments = HauteurBatiments / texBuilding.Height;
-            float posYBatiments = SolY - HauteurBatiments + 6f;
-            fondBuilding = new Background(
-                texBuilding, posYBatiments, VitesseBatiments, echelleBatiments, LargeurEcran,
-                espacement: EspaceEntreBatiments,
-                couleur: new Color(205, 215, 235));
+            Console.WriteLine("[INFO] ground1 = " + (sol == null ? "ABSENT" : sol.Width + "x" + sol.Height)
+                + " | bug = " + (bug == null ? "ABSENT" : bug.Width + "x" + bug.Height));
 
-            // Sol : l'image est ajustée à la hauteur disponible sous la ligne de sol
-            float echelleSol = (HauteurEcran - SolY) / (float)texGround.Height;
-            fondGround = new Background(texGround, SolY, VitesseSol, echelleSol, LargeurEcran);
+            Window.Title = "L3 Survival";
         }
 
-        private Texture2D CreerTextureCoeur()
+        // ---------- Niveau : mêmes formules que le HTML ----------
+        private void CreerNiveau()
         {
-            int largeur = MotifCoeur[0].Length;
-            int hauteur = MotifCoeur.Length;
-            var texture = new Texture2D(GraphicsDevice, largeur, hauteur);
-            var donnees = new Color[largeur * hauteur];
+            obstacles.Clear();
+            obstaclesMondeX.Clear();
+            obstaclesPhase.Clear();
+            obstaclesTouches.Clear();
+            offres.Clear();
+            offresMondeX.Clear();
+            offresBaseY.Clear();
 
-            for (int y = 0; y < hauteur; y++)
-                for (int x = 0; x < largeur; x++)
-                    donnees[y * largeur + x] = MotifCoeur[y][x] == 'X' ? Color.White : Color.Transparent;
-
-            texture.SetData(donnees);
-            return texture;
-        }
-
-        private void ChargerInfosXml()
-        {
-            string cheminXML = Path.Combine(AppContext.BaseDirectory, "XML", "jeu.xml");
-            if (!File.Exists(cheminXML))
+            // 14 obstacles : dossier (fixe) puis bug (mobile), en alternance
+            for (int i = 0; i < NbObstacles; i++)
             {
-                MettreAJourTitre();
-                return;
+                bool estBug = i % 2 == 1;
+                int w = estBug ? (int)(34 * EchelleBug) : 42;
+                int h = estBug ? (int)(28 * EchelleBug) : 44;
+
+                obstacles.Add(new Obstacle(0, SolY - h, w, h, estBug ? "bug" : "dossier"));
+                obstaclesMondeX.Add(760 + i * 230 + (float)hasard.NextDouble() * 50f);
+                obstaclesPhase.Add((float)hasard.NextDouble() * 6f);
+                obstaclesTouches.Add(false);
             }
 
-            XmlDocument document = new XmlDocument();
-            document.Load(cheminXML);
-
-            XmlNamespaceManager ns = new XmlNamespaceManager(document.NameTable);
-            ns.AddNamespace("j", "http://www.univ-grenoble-alpes.fr/l3miage/jeu");
-
-            titreJeu = document.SelectSingleNode("/j:jeu/j:titre", ns)?.InnerText ?? titreJeu;
-            nomMonde = document.SelectSingleNode("/j:jeu/j:monde[1]/j:nomM", ns)?.InnerText ?? nomMonde;
-            nomEpreuve = document.SelectSingleNode("/j:jeu/j:monde[1]/j:epreuve[1]/j:nomE", ns)?.InnerText ?? nomEpreuve;
-
-            string viesXml = document.SelectSingleNode("/j:jeu/j:viesInitiales", ns)?.InnerText;
-            if (int.TryParse(viesXml, out int v))
-                vies = Math.Clamp(v, 1, ViesMax);   // jamais plus de 3 cœurs
-
-            viesDepart = vies;
-            MettreAJourTitre();
+            // 9 offres (enveloppes) 46 x 32 à trois hauteurs différentes
+            for (int i = 0; i < NbOffres; i++)
+            {
+                offres.Add(new Offre(0, 0, 46, 32, Postes[i]));
+                offresMondeX.Add(450 + i * 330 + (float)hasard.NextDouble() * 40f);
+                offresBaseY.Add(HauteursOffres[i % 3]);
+            }
         }
 
-        private void MettreAJourTitre()
+        private int Niveau()
         {
-            string fin = gameOver ? " | GAME OVER - appuie sur R pour rejouer" : "";
-            Window.Title = $"{titreJeu} | {nomMonde} | {nomEpreuve} | Vies: {vies}/{ViesMax} | Offres: {scoreOffres}{fin}";
+            if (offresCollectees >= 6) return 3;
+            if (offresCollectees >= 3) return 2;
+            return 1;
+        }
+
+        // Place tous les objets à l'écran selon la distance (x = xMonde - distance + 100)
+        private void PlacerObjets(float d, int niveau)
+        {
+            for (int i = 0; i < obstacles.Count; i++)
+            {
+                Obstacle obs = obstacles[i];
+                bool estBug = obs.TypeObstacle == "bug";
+                float w = estBug ? (int)(34 * EchelleBug) : 42;
+                float h = estBug ? (int)(28 * EchelleBug) : 44;
+
+                float cx = obstaclesMondeX[i] - d + 100;
+                if (estBug)
+                    cx += MathF.Sin(tick * (0.03f + 0.02f * niveau) + obstaclesPhase[i]) * 45f;
+
+                obs.Position = new Vector2(cx - w / 2f, SolY - h);
+            }
+
+            for (int i = 0; i < offres.Count; i++)
+            {
+                float ox = offresMondeX[i] - d + 100;
+                float oy = offresBaseY[i];   // les enveloppes ne bougent plus
+
+                offres[i].Position = new Vector2(ox - 23, oy - 16);
+            }
+        }
+
+        private bool EstAuSol()
+        {
+            return joueur.Bounds.Bottom >= SolY;
         }
 
         protected override void Update(GameTime gameTime)
         {
-            var clavier = Keyboard.GetState();
+            KeyboardState clavier = Keyboard.GetState();
 
             if (clavier.IsKeyDown(Keys.Escape))
                 Exit();
 
-            // Partie terminée : on attend R pour recommencer
-            if (gameOver)
+            if ((victoire || defaite) && clavier.IsKeyDown(Keys.R))
             {
-                if (clavier.IsKeyDown(Keys.R))
-                    Reinitialiser();
+                Recommencer();
+                return;
+            }
 
+            if (victoire || defaite)
+            {
                 base.Update(gameTime);
                 return;
             }
 
-            fondSky?.Update(gameTime, multiplicateurVitesse);
-            fondBuilding?.Update(gameTime, multiplicateurVitesse);
-            fondGround?.Update(gameTime, multiplicateurVitesse);
+            tick++;
+            int niveau = Niveau();
+            vitesse = VitessesNiveau[niveau];
 
-            joueur?.Update(gameTime);
+            float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
-            float vitesseDefilement = 4f * multiplicateurVitesse;
+            joueur.Update(gameTime);
 
-            foreach (var obs in obstacles)
+            if (invincibilite > 0) invincibilite--;
+
+            // 1) la distance avance
+            distance += vitesse * dt * 60f;
+            PlacerObjets(distance, niveau);
+
+            // 2) collision : un obstacle ne te touche qu'une seule fois
+            for (int i = 0; i < obstacles.Count; i++)
             {
-                obs.Update(gameTime, vitesseDefilement);
-
-                if (joueur.Bounds.Intersects(obs.Bounds))
+                if (!obstaclesTouches[i] && joueur.Bounds.Intersects(obstacles[i].Bounds))
                 {
-                    // Le joueur perd un cœur, l'obstacle repart à droite
-                    vies = Math.Max(0, vies - 1);
-                    obs.Position.X = LargeurEcran + rng.Next(150, 450);
+                    obstaclesTouches[i] = true;
+                    vies--;                                                // -1 coeur
+                    offresCollectees = Math.Max(0, offresCollectees - 1);  // -1 offre
+                    invincibilite = 30;                                    // effet discret
 
-                    if (vies == 0)
-                        gameOver = true;
-
-                    MettreAJourTitre();
-                }
-                else if (obs.Position.X < -obs.Width)
-                {
-                    obs.Position.X = LargeurEcran + rng.Next(150, 450);
+                    if (vies <= 0)
+                    {
+                        vies = 0;
+                        defaite = true;
+                    }
+                    break;
                 }
             }
 
-            foreach (var offre in offres)
-            {
-                offre.Update(gameTime, vitesseDefilement);
+            // 3) positions finales pour l'affichage
+            PlacerObjets(distance, Niveau());
 
-                if (!offre.EstCollectee && joueur.Bounds.Intersects(offre.Bounds))
+            // 4) collecte des enveloppes
+            for (int i = 0; i < offres.Count; i++)
+            {
+                if (!offres[i].EstCollectee && joueur.Bounds.Intersects(offres[i].Bounds))
                 {
-                    offre.EstCollectee = true;
-                    scoreOffres++;
-                    multiplicateurVitesse = Math.Min(multiplicateurVitesse + 0.1f, MultiplicateurMax);
-                    MettreAJourTitre();
-                }
-                else if (offre.Position.X < -offre.Width)
-                {
-                    // L'offre sort de l'écran : elle revient à droite, à une hauteur au hasard
-                    offre.EstCollectee = false;
-                    offre.Position.X = LargeurEcran + rng.Next(200, 500);
-                    offre.Position.Y = rng.Next(2) == 0 ? SolY - 95 : SolY - 120;
+                    offres[i].EstCollectee = true;
+                    offresCollectees++;
                 }
             }
+
+            // 5) le décor défile
+            fondBatiments?.Update(gameTime, vitesse);
+            fondArbres?.Update(gameTime, vitesse);
+            solDecalage = (solDecalage + vitesse * dt * 60f) % 150f;
+
+            if (EstAuSol())
+                tickMarche++;
+
+            // 6) fin du niveau
+            if (!defaite && distance >= DistanceFin)
+            {
+                if (offresCollectees >= OffresMin)
+                    victoire = true;
+                else
+                    defaite = true;   // pas assez d'offres
+            }
+
+            Window.Title =
+                "L3 Survival | Vies : " + vies +
+                " | Offres : " + offresCollectees + "/" + NbOffres +
+                " (min " + OffresMin + ") | V" + Niveau();
+
+            if (victoire)
+                Window.Title = "VICTOIRE ! Epreuve 1 validee (" + offresCollectees + " offres) - R pour rejouer";
+            else if (defaite)
+                Window.Title = (vies <= 0
+                    ? "GAME OVER - plus de coeurs"
+                    : "GAME OVER - il faut au moins " + OffresMin + " offres")
+                    + " - R pour recommencer";
+
+            basPrecedent = joueur.Bounds.Bottom;
 
             base.Update(gameTime);
         }
 
-        // Dessine une rangée de cœurs : les premiers sont rouges (vies restantes), les autres gris (vies perdues)
-        private void DessinerCoeurs(int x, int y, int taille, int espace)
-        {
-            int largeur = MotifCoeur[0].Length * taille;
-            int hauteur = MotifCoeur.Length * taille;
-
-            for (int i = 0; i < ViesMax; i++)
-            {
-                Color couleur = i < vies ? new Color(220, 40, 60) : new Color(70, 70, 70) * 0.8f;
-                spriteBatch.Draw(texCoeur, new Rectangle(x + i * (largeur + espace), y, largeur, hauteur), couleur);
-            }
-        }
-
         protected override void Draw(GameTime gameTime)
         {
-            GraphicsDevice.Clear(Color.CornflowerBlue);
+            GraphicsDevice.Clear(new Color(0x9a, 0xd4, 0xee));
 
             spriteBatch.Begin(samplerState: SamplerState.PointClamp);
 
-            fondSky?.Draw(spriteBatch);
-            fondBuilding?.Draw(spriteBatch);
+            // Ciel (jusqu'au sol)
+            if (sky != null)
+                spriteBatch.Draw(sky, new Rectangle(0, 0, Largeur, SolY), Color.White);
 
-            // Terre de base sous la ligne de sol (au cas où l'image du sol ne la couvre pas entièrement)
-            spriteBatch.Draw(pixel, new Rectangle(0, SolY, LargeurEcran, HauteurEcran - SolY), new Color(120, 85, 50));
-            fondGround?.Draw(spriteBatch);
+            // Décor
+            fondBatiments?.Draw(spriteBatch);
+            fondArbres?.Draw(spriteBatch);
+            DessinerSol();
 
-            foreach (var offre in offres)
+            // Drapeau d'arrivée : x = fin - distance + 100, 130 de haut
+            float xDrapeau = DistanceFin - distance + 100;
+            if (flag != null && xDrapeau > -100 && xDrapeau < Largeur + 100)
             {
-                if (!offre.EstCollectee)
-                    spriteBatch.Draw(texEnvelope, offre.Bounds, Color.White);
+                spriteBatch.Draw(flag, new Rectangle((int)xDrapeau, SolY - 130, 65, 130), Color.White);
             }
 
-            foreach (var obs in obstacles)
-                spriteBatch.Draw(texObstacle, obs.Bounds, Color.White);
-
-            spriteBatch.Draw(pixel, joueur.Bounds, Color.Blue);
-
-            // Interface : les cœurs en haut à gauche
-            DessinerCoeurs(12, 12, 4, 6);
-
-            // Fin de partie : écran assombri avec les 3 cœurs vides au centre
-            if (gameOver)
+            // Enveloppes
+            if (envelope != null)
             {
-                spriteBatch.Draw(pixel, new Rectangle(0, 0, LargeurEcran, HauteurEcran), Color.Black * 0.6f);
-                DessinerCoeurs(276, 208, 8, 16);
+                Rectangle sourceEnvelope = new Rectangle(209, 127, 1041, 619);
+
+                foreach (Offre offre in offres)
+                {
+                    if (!offre.EstCollectee)
+                        spriteBatch.Draw(envelope, offre.Bounds, sourceEnvelope, Color.White);
+                }
+            }
+
+            // Obstacles
+            for (int k = 0; k < obstacles.Count; k++)
+            {
+                Obstacle obs = obstacles[k];
+                Color couleur = obstaclesTouches[k] ? Color.White * 0.45f : Color.White;   // déjà touché = plus pâle
+
+                if (obs.TypeObstacle == "bug" && bug != null)
+                {
+                    // une seule image : on la fait "trottiner" de 2 pixels
+                    int saut = (tick / 8) % 2 == 0 ? 0 : -2;
+                    Rectangle r = obs.Bounds;
+                    r.Y += saut;
+                    Rectangle? sourceBug = bug.Width > 200 ? new Rectangle(291, 129, 284, 214) : null;
+                    spriteBatch.Draw(bug, r, sourceBug, couleur);
+                }
+                else if (obs.TypeObstacle == "dossier" && book != null)
+                {
+                    Rectangle sourceBook = new Rectangle(99, 328, 839, 431);
+                    spriteBatch.Draw(book, obs.Bounds, sourceBook, couleur);
+                }
+            }
+
+            DessinerChat();
+
+            // Cœurs : (14 + 34 i, 8), 28 x 28
+            for (int i = 0; i < 3; i++)
+            {
+                Texture2D coeur = i < vies ? heartFull : heartEmpty;
+                if (coeur != null)
+                    spriteBatch.Draw(coeur, new Rectangle(14 + i * 34, 8, 28, 28), Color.White);
+            }
+
+            // Barre de progression en bas (comme le HTML)
+            spriteBatch.Draw(pixel, new Rectangle(30, 486, 790, 8), Color.Black);
+            spriteBatch.Draw(pixel,
+                new Rectangle(30, 486, (int)(790 * MathHelper.Clamp(distance / DistanceFin, 0f, 1f)), 8),
+                new Color(0xff, 0xd2, 0x3f));
+
+            // Écran de fin (le message est écrit dans le titre de la fenêtre)
+            if (victoire || defaite)
+            {
+                Color fond = victoire ? new Color(20, 80, 40) : new Color(90, 20, 20);
+                spriteBatch.Draw(pixel, new Rectangle(150, 180, 550, 100), fond * 0.85f);
             }
 
             spriteBatch.End();
+
             base.Draw(gameTime);
+        }
+
+        private void DessinerSol()
+        {
+            // terre de secours (couleur du HTML) au cas où l'image du sol manque
+            spriteBatch.Draw(pixel, new Rectangle(0, SolY, Largeur, Hauteur - SolY), new Color(0xd9, 0xc9, 0xa3));
+
+            if (ground == null)
+                return;
+
+            // image d'origine (64 x 64) : on découpe l'intérieur ; image préparée (150 x 132) : on la prend entière
+            Rectangle? source = ground.Width == 64 ? new Rectangle(7, 8, 50, 44) : null;
+            const int largeurTuile = 150;
+            const int hauteurTuile = 132;
+
+            for (int x = -(int)solDecalage; x < Largeur; x += largeurTuile)
+                spriteBatch.Draw(ground, new Rectangle(x, SolY, largeurTuile, hauteurTuile), source, Color.White);
+        }
+
+        private void DessinerChat()
+        {
+            Rectangle b = joueur.Bounds;
+
+            // juste un peu transparent après un choc (effet discret)
+            Color couleurChat = invincibilite > 0 ? Color.White * 0.6f : Color.White;
+
+            if (catWalk == null)
+            {
+                spriteBatch.Draw(pixel, b, Color.Blue * (invincibilite > 0 ? 0.6f : 1f));
+                return;
+            }
+
+            const int taille = 64;
+            Rectangle dest = new Rectangle(b.Center.X - taille / 2, b.Bottom - taille, taille, taille);
+
+            int nombreFrames = 4;
+            int largeurFrame = catWalk.Width / nombreFrames;
+
+            // Au sol : animation des 4 frames.
+            // En saut : première frame fixe.
+            int frame = EstAuSol() ? (tickMarche / 8) % nombreFrames : 0;
+
+            Rectangle source = new Rectangle(
+                frame * largeurFrame,
+                0,
+                largeurFrame,
+                catWalk.Height
+            );
+
+            spriteBatch.Draw(catWalk, dest, source, couleurChat);
+        }
+
+        private void Recommencer()
+        {
+            vies = 3;
+            offresCollectees = 0;
+            vitesse = VitessesNiveau[1];
+            distance = 0f;
+            tick = 0;
+            tickMarche = 0;
+            invincibilite = 0;
+            solDecalage = 0f;
+            basPrecedent = SolY;
+
+            victoire = false;
+            defaite = false;
+
+            joueur = new Joueur(89, SolY - 34, 22, 34, SolY);
+            CreerNiveau();
         }
     }
 }

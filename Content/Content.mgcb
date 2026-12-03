@@ -34,18 +34,6 @@
 /processorParam:TextureFormat=Color
 /build:building.png
 
-#begin ground.png
-/importer:TextureImporter
-/processor:TextureProcessor
-/processorParam:ColorKeyColor=255,0,255,255
-/processorParam:ColorKeyEnabled=True
-/processorParam:GenerateMipmaps=False
-/processorParam:PremultiplyAlpha=True
-/processorParam:ResizeToPowerOfTwo=False
-/processorParam:MakeSquare=False
-/processorParam:TextureFormat=Color
-/build:ground.png
-
 #begin Obstacle (2).png
 /importer:TextureImporter
 /processor:TextureProcessor
@@ -69,3 +57,52 @@
 /processorParam:MakeSquare=False
 /processorParam:TextureFormat=Color
 /build:envelope.png
+
+#begin finish_flag.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/build:finish_flag.png
+
+
+#begin icon_heart_full.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/build:icon_heart_full.png
+
+#begin icon_heart_empty.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/build:icon_heart_empty.png
+
+#begin building_strip.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/build:building_strip.png
+
+#begin tree_strip.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/build:tree_strip.png
+
+#begin bug.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/build:bug.png
+
+#begin ground1.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/build:ground1.png
+
+#begin cat_walk_side.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/build:cat_walk_side.png

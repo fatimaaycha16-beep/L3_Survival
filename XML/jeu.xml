@@ -35,9 +35,9 @@
             <nomE>Course</nomE>
             <ordre>2</ordre>
             <intro>Vitesse</intro>
-            <offresMin>1</offresMin>
-            <seuilVitesse2>5</seuilVitesse2>
-            <seuilVitesse3>10</seuilVitesse3>
+            <offresMin>3</offresMin>
+            <seuilVitesse2>3</seuilVitesse2>
+            <seuilVitesse3>6</seuilVitesse3>
             <offres>
                 <offre idO="10">
                     <poste>Dev</poste>
@@ -96,6 +96,7 @@
             </offres>
             <obstacles>
                 <obstacle type="dossier"/>
+                <obstacle type="bug"/>
             </obstacles>
         </epreuve>
     </monde>

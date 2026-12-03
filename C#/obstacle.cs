@@ -1,5 +1,5 @@
 ﻿using Microsoft.Xna.Framework;
-
+using System;
 namespace L3_Survival
 {
     public class Obstacle : Entity
@@ -12,10 +12,21 @@ namespace L3_Survival
             TypeObstacle = typeObstacle;
         }
 
+        private float _temps;
+        private float _ondulationPrecedente;
+
         public void Update(GameTime gameTime, float vitesseX)
         {
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
-            Position = new Vector2(Position.X - vitesseX * dt * 60f, Position.Y);
+            _temps += dt;
+
+            // le bug oscille gauche/droite, le dossier reste fixe
+            float ondulation = TypeObstacle == "bug" ? (float)Math.Sin(_temps * 2.5f) * 30f : 0f;
+
+            Position = new Vector2(
+                Position.X - vitesseX * dt * 60f + (ondulation - _ondulationPrecedente),
+                Position.Y);
+            _ondulationPrecedente = ondulation;
         }
     }
 }
