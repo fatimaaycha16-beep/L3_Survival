@@ -36,8 +36,7 @@ namespace L3_Survival.Scenes
 
         public override void Draw(GameTime gameTime)
         {
-            _spriteBatch.Begin();
-
+            _spriteBatch.Begin(samplerState: SamplerState.PointClamp);
             // Dessiner le sol
             _spriteBatch.Draw(
                 _pixel,

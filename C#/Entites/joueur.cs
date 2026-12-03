@@ -17,7 +17,7 @@ namespace L3_Survival
 
         // Constructeur
         public Joueur()
-            : base(100, Sol - 80, 60, 80)
+            : base(100, Sol - 120, 100, 120)
         {
         }
 
