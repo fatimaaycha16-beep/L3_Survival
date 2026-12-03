@@ -16,8 +16,8 @@ namespace L3_Survival
 
         public void Update(GameTime gameTime, float vitesseX)
         {
-            if (EstCollectee) return;
-
+            // IMPORTANT : on continue de la faire défiler même si elle est collectée,
+            // sinon elle reste bloquée à l'écran et ne réapparaît jamais.
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
             Position = new Vector2(Position.X - vitesseX * dt * 60f, Position.Y);
         }

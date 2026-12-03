@@ -9,68 +9,52 @@ namespace L3_Survival
         private readonly float _posY;
         private readonly float _scale;
         private readonly float _vitesseBase;
+        private readonly int _largeurEcran;
+        private readonly float _espacement;   // vide entre deux copies de l'image (en pixels)
+        private readonly Color _couleur;      // teinte (plus sombre/bleutée = plus lointain)
 
-        private float _posX1;
-        private float _posX2;
+        private float _decalage;
 
-        private float LargeurReelle => _texture.Width * _scale;
+        // Distance entre le début d'une copie de l'image et le début de la suivante
+        private float Pas => _texture.Width * _scale + _espacement;
 
-        public Background(Texture2D texture, float posY, float vitesseBase, float scale = 1f)
+        public Background(Texture2D texture, float posY, float vitesseBase, float scale,
+                          int largeurEcran, float espacement = 0f, Color? couleur = null)
         {
             _texture = texture;
             _posY = posY;
             _vitesseBase = vitesseBase;
             _scale = scale;
-
-            _posX1 = 0f;
-            _posX2 = LargeurReelle;
+            _largeurEcran = largeurEcran;
+            _espacement = espacement;
+            _couleur = couleur ?? Color.White;
+            _decalage = 0f;
         }
 
-        // multiplicateurVitesse vient de la logique de la Course (liée aux seuils de jeu.xml)
         public void Update(GameTime gameTime, float multiplicateurVitesse = 1f)
         {
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
-            float deplacement = _vitesseBase * multiplicateurVitesse * dt * 60f;
-
-            _posX1 -= deplacement;
-            _posX2 -= deplacement;
-
-            if (_posX1 <= -LargeurReelle)
-            {
-                _posX1 = _posX2 + LargeurReelle;
-            }
-
-            if (_posX2 <= -LargeurReelle)
-            {
-                _posX2 = _posX1 + LargeurReelle;
-            }
+            _decalage += _vitesseBase * multiplicateurVitesse * dt * 60f;
+            _decalage %= Pas;
         }
 
         public void Draw(SpriteBatch spriteBatch)
         {
-            spriteBatch.Draw(
-                _texture,
-                new Vector2(_posX1, _posY),
-                null,
-                Color.White,
-                0f,
-                Vector2.Zero,
-                _scale,
-                SpriteEffects.None,
-                0f
-            );
-
-            spriteBatch.Draw(
-                _texture,
-                new Vector2(_posX2, _posY),
-                null,
-                Color.White,
-                0f,
-                Vector2.Zero,
-                _scale,
-                SpriteEffects.None,
-                0f
-            );
+            // On répète l'image autant de fois que nécessaire pour remplir toute la largeur
+            for (float x = -_decalage; x < _largeurEcran; x += Pas)
+            {
+                spriteBatch.Draw(
+                    _texture,
+                    new Vector2(x, _posY),
+                    null,
+                    _couleur,
+                    0f,
+                    Vector2.Zero,
+                    _scale,
+                    SpriteEffects.None,
+                    0f
+                );
+            }
         }
     }
 }
