@@ -13,99 +13,123 @@
 
         <!-- Atelier CV -->
         <epreuve xsi:type="j:AtelierCV" idE="01">
+            
             <nomE>Atelier</nomE>
             <ordre>1</ordre>
             <intro>Preparation</intro>
             <tempsParCV>30</tempsParCV>
+            
             <competences>
+                
                 <competence idC="01" piege="false" affichage="nom">
                     <nomC>Java</nomC>
                 </competence>
+                
                 <competence idC="02" piege="false" affichage="nom">
                     <nomC>Python</nomC>
                 </competence>
+                
                 <competence idC="03" piege="false" affichage="nom">
                     <nomC>Sql</nomC>
                 </competence>
+                
             </competences>
+            
         </epreuve>
 
         <!-- Course -->
         <epreuve xsi:type="j:Course" idE="02">
+            
             <nomE>Course</nomE>
             <ordre>2</ordre>
             <intro>Vitesse</intro>
             <offresMin>3</offresMin>
             <seuilVitesse2>3</seuilVitesse2>
             <seuilVitesse3>6</seuilVitesse3>
+            
             <offres>
+                
                 <offre idO="10">
                     <poste>Dev</poste>
                     <exigence competence="01"/>
                     <exigence competence="02"/>
                     <exigence competence="03"/>
                 </offre>
+                
                 <offre idO="11">
                     <poste>Dev</poste>
                     <exigence competence="01"/>
                     <exigence competence="02"/>
                     <exigence competence="03"/>
                 </offre>
+                
                 <offre idO="12">
                     <poste>Dev</poste>
                     <exigence competence="01"/>
                     <exigence competence="02"/>
                     <exigence competence="03"/>
                 </offre>
+                
                 <offre idO="13">
                     <poste>Dev</poste>
                     <exigence competence="01"/>
                     <exigence competence="02"/>
                     <exigence competence="03"/>
                 </offre>
+                
                 <offre idO="14">
                     <poste>Dev</poste>
                     <exigence competence="01"/>
                     <exigence competence="02"/>
                     <exigence competence="03"/>
                 </offre>
+                
                 <offre idO="15">
                     <poste>Dev</poste>
                     <exigence competence="01"/>
                     <exigence competence="02"/>
                     <exigence competence="03"/>
                 </offre>
+                
                 <offre idO="16">
                     <poste>Dev</poste>
                     <exigence competence="01"/>
                     <exigence competence="02"/>
                     <exigence competence="03"/>
                 </offre>
+                
                 <offre idO="17">
                     <poste>Dev</poste>
                     <exigence competence="01"/>
                     <exigence competence="02"/>
                     <exigence competence="03"/>
                 </offre>
+                
                 <offre idO="18">
                     <poste>Dev</poste>
                     <exigence competence="01"/>
                     <exigence competence="02"/>
                     <exigence competence="03"/>
                 </offre>
+                
             </offres>
+            
             <obstacles>
                 <obstacle type="dossier"/>
                 <obstacle type="bug"/>
             </obstacles>
+            
         </epreuve>
+        
     </monde>
 
     <!-- Deuxieme monde (MondeExamens) -->
     <monde xsi:type="j:MondeExamens" numero="02">
+        
         <nomM>Campus</nomM>
 
         <epreuve xsi:type="j:EpreuveExamen" idE="03" objet="99">
+            
             <nomE>Examen</nomE>
             <ordre>3</ordre>
             <intro>Test</intro>
@@ -113,17 +137,26 @@
             <enonce>Trier</enonce>
             <reponse>Ok</reponse>
             <indice>Indice</indice>
+            
         </epreuve>
 
         <salleExamen idS="05">
+            
             <nomS>Bureau</nomS>
+            
             <objets>
+                
                 <objet idObj="99" type="bureau">
+                    
                     <nomObj>Table</nomObj>
                     <message>Trouve</message>
+                    
                 </objet>
+                
             </objets>
+            
         </salleExamen>
+        
     </monde>
 
 </jeu>

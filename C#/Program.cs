@@ -1,8 +1,9 @@
 ﻿using System;
 using System.IO;
 
-namespace L3_Survival
-{
+namespace L3_Survival;
+// - Program (Program_2.cs) : point d'entrée (Main), lance Game1 et écrit
+//   les éventuelles erreurs critiques dans erreur.txt[cite: 28].
     public static class Program
     {
         [STAThread]
@@ -19,4 +20,3 @@ namespace L3_Survival
             }
         }
     }
-}
