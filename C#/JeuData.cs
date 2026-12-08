@@ -185,8 +185,111 @@ public class JeuData{
         }
     }
 
-    //étape 2 et 3 classes vides pour l'instant (elles doivent exister sinon jeu.xml ne peut pas être lu)
+    // deuxieme épreuve (l'atelier CV) : temps par CV, nombre de CV a servir et competences (= ingredients)
     public class AtelierCV : Epreuve {
+        private int _tempsParCV;
+        [XmlElement("tempsParCV")]
+        public int _TempsParCV {
+            get{ return _tempsParCV; }
+            set{
+                if (value <= 0){
+                    throw new ArgumentException("Le temps par CV doit etre positif");
+                }
+                _tempsParCV = value;
+            }
+        }
+
+        private int _cvAServir;
+        [XmlElement("cvAServir")]
+        public int _CVAServir {
+            get{ return _cvAServir; }
+            set{
+                if (value <= 0){
+                    throw new ArgumentException("Il faut au moins 1 CV a servir");
+                }
+                _cvAServir = value;
+            }
+        }
+
+        [XmlElement("competences")] public Competences _Competences { get; set; }
+
+        public AtelierCV() {
+            _tempsParCV = 30;
+            _cvAServir = 3;
+            _Competences = new Competences();
+        }
+
+        // retrouve une competence a partir de son identifiant (ex: "01"), null si elle n'existe pas
+        public Competence TrouverCompetence(String idC) {
+            foreach (Competence c in _Competences.listeCompetence) {
+                if (c._IdC == idC) {
+                    return c;
+                }
+            }
+            return null;
+        }
+
+        public override string ToString() {
+            String s = "Atelier CV : " + _TempsParCV + " s par CV, " + _CVAServir + " CV a servir\n";
+            foreach (Competence c in _Competences.listeCompetence) {
+                s += "  - " + c + "\n";
+            }
+            return s;
+        }
+    }
+
+    // Conteneur de la liste des competences
+    public class Competences {
+        [XmlElement("competence")] public List<Competence> listeCompetence { get; set; }
+
+        public Competences() {
+            listeCompetence = new List<Competence>();
+        }
+    }
+
+    // Une competence = un ingredient du comptoir (bon ingredient ou piege)
+    public class Competence {
+        private String _idC;
+        [XmlAttribute("idC")]
+        public String _IdC {
+            get{ return _idC; }
+            init{
+                if (value == null || value.Length != 2 || !int.TryParse(value, out int id)) {
+                    throw new ArgumentException("L'identifiant doit etre composé de 2 chiffres");
+                }
+                _idC = value;
+            }
+        }
+
+        // true si c'est un ingredient piege (Procrastination, Malbouffe...)
+        [XmlAttribute("piege")] public bool _Piege { get; set; }
+
+        // l'ingredient est affiche soit avec son logo, soit avec son nom
+        [XmlAttribute("affichage")] public TypeAffichage _Affichage { get; set; }
+
+        [XmlElement("nomC")] public String _NomC { get; set; }
+
+        // nom du fichier image (sans .png) dans Content/Assets/Ingredients
+        [XmlElement("image")] public String _Image { get; set; }
+
+        public enum TypeAffichage {
+            [XmlEnum("logo")] LOGO,
+            [XmlEnum("nom")] NOM
+        }
+
+        public Competence() {
+            _idC = String.Empty;
+            _NomC = String.Empty;
+            _Image = String.Empty;
+        }
+
+        public override string ToString() {
+            String s = _IdC + " " + _NomC + " (" + _Affichage + ")";
+            if (_Piege) {
+                s += " PIEGE";
+            }
+            return s;
+        }
     }
 
     public class EpreuveExamen : Epreuve {

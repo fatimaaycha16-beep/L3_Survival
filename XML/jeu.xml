@@ -11,116 +11,134 @@
     <monde numero="01">
         <nomM>Bayou</nomM>
 
-        <!-- Atelier CV -->
-        <epreuve xsi:type="j:AtelierCV" idE="01">
-            
-            <nomE>Atelier</nomE>
-            <ordre>1</ordre>
-            <intro>Preparation</intro>
-            <tempsParCV>30</tempsParCV>
-            
-            <competences>
-                
-                <competence idC="01" piege="false" affichage="nom">
-                    <nomC>Java</nomC>
-                </competence>
-                
-                <competence idC="02" piege="false" affichage="nom">
-                    <nomC>Python</nomC>
-                </competence>
-                
-                <competence idC="03" piege="false" affichage="nom">
-                    <nomC>Sql</nomC>
-                </competence>
-                
-            </competences>
-            
-        </epreuve>
-
-        <!-- Course -->
+        <!-- Epreuve 1 : la course -->
         <epreuve xsi:type="j:Course" idE="02">
-            
             <nomE>Course</nomE>
-            <ordre>2</ordre>
+            <ordre>1</ordre>
             <intro>Vitesse</intro>
             <offresMin>3</offresMin>
             <seuilVitesse2>3</seuilVitesse2>
             <seuilVitesse3>6</seuilVitesse3>
-            
+
+            <!-- chaque offre demande 3 competences (voir l'atelier CV) -->
             <offres>
-                
                 <offre idO="10">
-                    <poste>Dev</poste>
+                    <poste>Dev full-stack</poste>
                     <exigence competence="01"/>
-                    <exigence competence="02"/>
-                    <exigence competence="03"/>
+                    <exigence competence="04"/>
+                    <exigence competence="06"/>
                 </offre>
-                
                 <offre idO="11">
-                    <poste>Dev</poste>
-                    <exigence competence="01"/>
+                    <poste>Data analyst</poste>
                     <exigence competence="02"/>
                     <exigence competence="03"/>
+                    <exigence competence="06"/>
                 </offre>
-                
                 <offre idO="12">
-                    <poste>Dev</poste>
-                    <exigence competence="01"/>
-                    <exigence competence="02"/>
-                    <exigence competence="03"/>
+                    <poste>Dev web</poste>
+                    <exigence competence="05"/>
+                    <exigence competence="04"/>
+                    <exigence competence="06"/>
                 </offre>
-                
                 <offre idO="13">
-                    <poste>Dev</poste>
-                    <exigence competence="01"/>
+                    <poste>Dev Python</poste>
                     <exigence competence="02"/>
+                    <exigence competence="04"/>
                     <exigence competence="03"/>
                 </offre>
-                
                 <offre idO="14">
-                    <poste>Dev</poste>
-                    <exigence competence="01"/>
-                    <exigence competence="02"/>
-                    <exigence competence="03"/>
+                    <poste>Chef de projet</poste>
+                    <exigence competence="06"/>
+                    <exigence competence="04"/>
+                    <exigence competence="05"/>
                 </offre>
-                
                 <offre idO="15">
-                    <poste>Dev</poste>
+                    <poste>Dev Java</poste>
                     <exigence competence="01"/>
-                    <exigence competence="02"/>
                     <exigence competence="03"/>
+                    <exigence competence="04"/>
                 </offre>
-                
                 <offre idO="16">
-                    <poste>Dev</poste>
-                    <exigence competence="01"/>
-                    <exigence competence="02"/>
+                    <poste>Admin BDD</poste>
                     <exigence competence="03"/>
+                    <exigence competence="02"/>
+                    <exigence competence="04"/>
                 </offre>
-                
                 <offre idO="17">
-                    <poste>Dev</poste>
+                    <poste>Dev back-end</poste>
                     <exigence competence="01"/>
-                    <exigence competence="02"/>
                     <exigence competence="03"/>
+                    <exigence competence="06"/>
                 </offre>
-                
                 <offre idO="18">
-                    <poste>Dev</poste>
+                    <poste>Scrum master</poste>
+                    <exigence competence="06"/>
+                    <exigence competence="05"/>
                     <exigence competence="01"/>
-                    <exigence competence="02"/>
-                    <exigence competence="03"/>
                 </offre>
-                
             </offres>
-            
+
             <obstacles>
                 <obstacle type="dossier"/>
                 <obstacle type="bug"/>
             </obstacles>
-            
         </epreuve>
-        
+
+        <!-- Epreuve 2 : l'atelier CV (les competences sont les ingredients) -->
+        <epreuve xsi:type="j:AtelierCV" idE="01">
+            <nomE>Atelier CV</nomE>
+            <ordre>2</ordre>
+            <intro>Prepare ton CV</intro>
+            <tempsParCV>30</tempsParCV>
+            <cvAServir>3</cvAServir>
+
+            <competences>
+                <!-- bons ingredients -->
+                <competence idC="01" piege="false" affichage="nom">
+                    <nomC>Java</nomC>
+                    <image>java</image>
+                </competence>
+                <competence idC="02" piege="false" affichage="logo">
+                    <nomC>Python</nomC>
+                    <image>python</image>
+                </competence>
+                <competence idC="03" piege="false" affichage="nom">
+                    <nomC>SQL</nomC>
+                    <image>sql</image>
+                </competence>
+                <competence idC="04" piege="false" affichage="logo">
+                    <nomC>Git</nomC>
+                    <image>git</image>
+                </competence>
+                <competence idC="05" piege="false" affichage="nom">
+                    <nomC>HTML</nomC>
+                    <image>html</image>
+                </competence>
+                <competence idC="06" piege="false" affichage="logo">
+                    <nomC>Agile</nomC>
+                    <image>agile</image>
+                </competence>
+
+                <!-- ingredients pieges -->
+                <competence idC="07" piege="true" affichage="logo">
+                    <nomC>Procrastination</nomC>
+                    <image>procrastination</image>
+                </competence>
+                <competence idC="08" piege="true" affichage="nom">
+                    <nomC>Bug périmé</nomC>
+                    <image>bug_perime</image>
+                </competence>
+                <competence idC="09" piege="true" affichage="logo">
+                    <nomC>Sommeil 12h</nomC>
+                    <image>sommeil</image>
+                </competence>
+                <competence idC="10" piege="true" affichage="nom">
+                    <nomC>Malbouffe</nomC>
+                    <image>malbouffe</image>
+                </competence>
+            </competences>
+        </epreuve>
+
     </monde>
 
     <!-- Deuxieme monde (MondeExamens) -->

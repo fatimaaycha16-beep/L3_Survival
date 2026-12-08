@@ -11,7 +11,7 @@ namespace L3_Survival
 
         private float vitesseY = 0f;
         private const float Gravite = 900f;
-        private const float ForceSaut = -420f;
+        private const float ForceSaut = -520f; // saut plus haut (avant : -420)
 
         private float solY;
         private bool estAuSol = true;

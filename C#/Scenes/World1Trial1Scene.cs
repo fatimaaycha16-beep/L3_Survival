@@ -23,13 +23,14 @@ namespace L3_Survival.Scenes
         private const int JoueurX = 150;
 
         // Vitesses de defilement par palier (index 0 inutilise, 1=V1, 2=V2, 3=V3).
-        private static readonly float[] VitessesNiveau = { 0f, 3.2f, 4.8f, 6.8f };
+        // (valeurs baissees pour rendre la course plus facile, avant : 3.2 / 4.8 / 6.8)
+        private static readonly float[] VitessesNiveau = { 0f, 3.0f, 4.0f, 5.0f };
 
         // Hauteurs Y (centre) possibles pour les offres.
-        private static readonly int[] HauteursOffres = { 575, 520, 470 };
+        private static readonly int[] HauteursOffres = { 580, 545, 505 };
 
         // Duree d'invincibilite apres un choc (en secondes).
-        private const float DureeInvincibilite = 0.5f;
+        private const float DureeInvincibilite = 1.5f;
 
         // RESSOURCES
         private SpriteBatch _spriteBatch;
@@ -191,7 +192,7 @@ namespace L3_Survival.Scenes
                 int h = estBug ? 42 : 52;
 
                 _obstacles.Add(new Obstacle(0, SolY - h, w, h, estBug ? "bug" : "dossier"));
-                float x = 1100 + i * 345 + (float)_hasard.NextDouble() * 75f;
+                float x = 1100 + i * 420 + (float)_hasard.NextDouble() * 75f;
                 _obstaclesMondeX.Add(x);
                 _obstaclesPhase.Add((float)_hasard.NextDouble() * 6f);
                 _obstaclesTouches.Add(false);
@@ -239,7 +240,7 @@ namespace L3_Survival.Scenes
 
                 // Les bugs se baladent de gauche a droite.
                 if (obs.TypeObstacle == "bug")
-                    x += MathF.Sin(_temps * (1.8f + 1.2f * niveau) + _obstaclesPhase[i]) * 65f;
+                    x += MathF.Sin(_temps * (1.8f + 1.2f * niveau) + _obstaclesPhase[i]) * 35f;
 
                 obs.Position = new Vector2(x - obs.Width / 2f, SolY - obs.Height);
             }
@@ -267,6 +268,14 @@ namespace L3_Survival.Scenes
             {
                 _ancienClavier = clavier;
                 Game.ChangeScene(new MenuScene(Game));
+                return;
+            }
+
+            // RACCOURCI DE TEST : F2 = epreuve reussie directement
+            // (pratique pour travailler sur l'epreuve 2, a retirer pour le rendu final)
+            if (Appui(clavier, Keys.F2))
+            {
+                Game.ChangeScene(new VictoryScene(Game, _nbOffres, _nbOffres));
                 return;
             }
 
@@ -302,13 +311,22 @@ namespace L3_Survival.Scenes
                 {
                     _obstaclesTouches[i] = true;
                     _vies--;
-                    _offresCollectees = Math.Max(0, _offresCollectees - 1);
                     _invincibilite = DureeInvincibilite;
 
                     if (_vies <= 0)
                     {
+                        // Plus de vies : si le joueur a deja assez d'offres,
+                        // il gagne quand meme l'epreuve (on ne lui retire pas d'offre).
                         _vies = 0;
-                        _defaite = true;
+                        if (_offresCollectees >= _offresMin)
+                            _victoire = true;
+                        else
+                            _defaite = true;
+                    }
+                    else
+                    {
+                        // Il lui reste des vies : le choc fait perdre une offre.
+                        _offresCollectees = Math.Max(0, _offresCollectees - 1);
                     }
                     break;
                 }
@@ -337,6 +355,13 @@ namespace L3_Survival.Scenes
             {
                 _victoire = _offresCollectees >= _offresMin;
                 _defaite = !_victoire;
+            }
+
+            // Epreuve reussie : on passe a l'ecran de felicitations.
+            if (_victoire)
+            {
+                Game.ChangeScene(new VictoryScene(Game, _offresCollectees, _nbOffres));
+                return;
             }
 
             _ancienClavier = clavier;

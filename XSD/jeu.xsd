@@ -122,6 +122,7 @@
             <extension base="j:Epreuve">
                 <sequence>
                     <element name="tempsParCV" type="j:EntiersPositifs"/>
+                    <element name="cvAServir" type="j:EntiersPositifs"/>
                     <element name="competences" type="j:Competences"/>
                 </sequence>
             </extension>
@@ -137,6 +138,8 @@
     <complexType name="Competence">
         <sequence>
             <element name="nomC" type="j:Nom"/>
+            <!-- nom du fichier image (sans .png) dans Content/Assets/Ingredients -->
+            <element name="image" type="string"/>
         </sequence>
         <attribute name="idC" type="j:Identifiant" use="required"/>
         <attribute name="piege" type="boolean" use="required"/>

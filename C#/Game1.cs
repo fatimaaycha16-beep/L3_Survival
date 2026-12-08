@@ -39,6 +39,9 @@ using L3_Survival.Scenes;
         //contient les regles et listes specifiques a l'epreuve Course (_OffresMin, _SeuilVitesse2/3, _Offres, _Obstacles).
         private JeuData.Course _course;
 
+        //contient les regles de l'epreuve 2 (temps par CV, nombre de CV, competences = ingredients).
+        private JeuData.AtelierCV _atelierCV;
+
         //Texture du jeu:
         //Texture du ciel en arriere-plan.
         private Texture2D _sky;
@@ -121,6 +124,11 @@ using L3_Survival.Scenes;
          /// Nombre de vies au depart, lu dans jeu.xml (3 par defaut).
          /// </summary>
          public int ViesDepart => ViesInitiales;
+
+         /// <summary>
+         /// Regles de l'atelier CV (epreuve 2) lues dans jeu.xml (null si le XML n'a pas pu etre lu).
+         /// </summary>
+         public JeuData.AtelierCV AtelierCV => _atelierCV;
          
          private int ViesInitiales {
              get {
@@ -237,6 +245,20 @@ using L3_Survival.Scenes;
         }
 
         //<summary>
+        //Parcourt les mondes et epreuves de JeuData pour recuperer l'epreuve AtelierCV.
+        //</summary>
+        private static JeuData.AtelierCV ExtraireAtelierCV(JeuData jeu) {
+            if (jeu == null || jeu.listeMonde == null) return null;
+            foreach (JeuData.Monde monde in jeu.listeMonde) {
+                if (monde == null || monde.listeEpreuve == null) continue;
+                foreach (JeuData.Epreuve epreuve in monde.listeEpreuve) {
+                    if (epreuve is JeuData.AtelierCV atelier) return atelier;
+                }
+            }
+            return null;
+        }
+
+        //<summary>
         //Initialise la partie: charge XML/jeu.xml via XMLManager.cs extrait la course
         //et lance Recommencer() pour preparer le joueur et le niveau.
         //</summary>
@@ -246,6 +268,10 @@ using L3_Survival.Scenes;
                 var xmlManager = new XMLManager<JeuData>();
                 _donneesJeu = xmlManager.Load(cheminXml);
                 _course = ExtraireCourse(_donneesJeu);
+                _atelierCV = ExtraireAtelierCV(_donneesJeu);
+
+                // test console (etape 2) : on verifie que l'atelier CV est bien lu
+                Console.WriteLine(_atelierCV);
             }
             Recommencer();
             base.Initialize();
