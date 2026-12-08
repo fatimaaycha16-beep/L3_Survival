@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PipelineBuildEvent xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <SourceFile>C:/Users/chane/RiderProjects/L3_Survival/Content/Fonts/GameFont.spritefont</SourceFile>
+  <SourceTime>2026-12-08T03:57:18.0064184+01:00</SourceTime>
+  <DestFile>C:/Users/chane/RiderProjects/L3_Survival/Content/ bin/DesktopGL/Content/Fonts/GameFont.xnb</DestFile>
+  <DestTime>2026-12-08T05:14:18.3607888+01:00</DestTime>
+  <Importer>FontDescriptionImporter</Importer>
+  <ImporterTime>2026-10-08T13:48:48+02:00</ImporterTime>
+  <Processor>FontDescriptionProcessor</Processor>
+  <ProcessorTime>2026-10-08T13:48:48+02:00</ProcessorTime>
+  <Dependencies />
+  <BuildAsset />
+  <BuildOutput />
+</PipelineBuildEvent>

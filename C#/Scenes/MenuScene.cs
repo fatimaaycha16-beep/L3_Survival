@@ -2,6 +2,7 @@
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
+using System.IO;
 using L3_Survival;
 using L3_Survival.Core;
 
@@ -13,6 +14,7 @@ namespace L3_Survival.Scenes
         private Texture2D _pixel;
         private SpriteBatch _spriteBatch;
         private SpriteFont _font;
+        private MouseState _ancienEtatSouris;
 
         // Les deux boutons du menu
         private Rectangle _newGameButton;
@@ -122,6 +124,8 @@ namespace L3_Survival.Scenes
             // Transition vers la première épreuve
             // Nous la programmerons à l'étape suivante.
             //_message = "Nouvelle partie : bientôt disponible !";
+            File.WriteAllText("test-clic.txt", "Le bouton Nouvelle partie fonctionne !");
+            
             
             Game.ChangeScene(new World1Trial1Scene(Game));
         }

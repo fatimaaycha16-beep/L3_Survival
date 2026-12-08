@@ -1,6 +1,52 @@
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Input;
+
+namespace L3_Survival
+{
+    public class Joueur
+    {
+        public Vector2 Position;
+        public int Largeur;
+        public int Hauteur;
+
+        private float vitesseY = 0f;
+        private const float Gravite = 900f;
+        private const float ForceSaut = -420f;
+
+        private float solY;
+        private bool estAuSol = true;
+
+        private KeyboardState ancienClavier;
+
+        public Rectangle Bounds =>
+            new Rectangle(
+                (int)Position.X,
+                (int)Position.Y,
+                Largeur,
+                Hauteur
+            );
+        
+        public bool Touche(Entity autre)
+        {
+            return Bounds.Intersects(autre.Bounds);
+        }
+
+        public Joueur(
+            float x,
+            float y,
+            int largeur,
+            int hauteur,
+            float solY)
+        {
+            Position = new Vector2(x, y);
+
+            Largeur = largeur;
+            Hauteur = hauteur;
 
             this.solY = solY;
         }
+        
+        
 
         public void Update(GameTime gameTime)
         {

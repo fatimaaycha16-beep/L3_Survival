@@ -1,0 +1,15 @@
+Source File,Dest File,Processor Type,Content Type,Source File Size,Dest File Size,Build Seconds
+"C:/Users/chane/RiderProjects/L3_Survival/Content/Assets/Backgrounds/Menu.png","C:/Users/chane/RiderProjects/L3_Survival/Content/ bin/DesktopGL/Content/Assets/Backgrounds/Menu.xnb","TextureProcessor","Texture2DContent",2073502,6293493,0,1842337
+"C:/Users/chane/RiderProjects/L3_Survival/Content/bug.png","C:/Users/chane/RiderProjects/L3_Survival/Content/ bin/DesktopGL/Content/bug.xnb","TextureProcessor","Texture2DContent",88690,3211349,0,0812252
+"C:/Users/chane/RiderProjects/L3_Survival/Content/building_strip.png","C:/Users/chane/RiderProjects/L3_Survival/Content/ bin/DesktopGL/Content/building_strip.xnb","TextureProcessor","Texture2DContent",99935,790485,0,0209926
+"C:/Users/chane/RiderProjects/L3_Survival/Content/building.png","C:/Users/chane/RiderProjects/L3_Survival/Content/ bin/DesktopGL/Content/building.xnb","TextureProcessor","Texture2DContent",987759,4194389,0,1304009
+"C:/Users/chane/RiderProjects/L3_Survival/Content/cat_walk_side.png","C:/Users/chane/RiderProjects/L3_Survival/Content/ bin/DesktopGL/Content/cat_walk_side.xnb","TextureProcessor","Texture2DContent",935,25685,0,0067023
+"C:/Users/chane/RiderProjects/L3_Survival/Content/envelope.png","C:/Users/chane/RiderProjects/L3_Survival/Content/ bin/DesktopGL/Content/envelope.xnb","TextureProcessor","Texture2DContent",770112,4287573,0,1274061
+"C:/Users/chane/RiderProjects/L3_Survival/Content/finish_flag.png","C:/Users/chane/RiderProjects/L3_Survival/Content/ bin/DesktopGL/Content/finish_flag.xnb","TextureProcessor","Texture2DContent",350,9301,0,0043358
+"C:/Users/chane/RiderProjects/L3_Survival/Content/Fonts/GameFont.spritefont","C:/Users/chane/RiderProjects/L3_Survival/Content/ bin/DesktopGL/Content/Fonts/GameFont.xnb","FontDescriptionProcessor","SpriteFontContent",490,70682,0,1418981
+"C:/Users/chane/RiderProjects/L3_Survival/Content/ground1.png","C:/Users/chane/RiderProjects/L3_Survival/Content/ bin/DesktopGL/Content/ground1.xnb","TextureProcessor","Texture2DContent",336,8277,0,0033112
+"C:/Users/chane/RiderProjects/L3_Survival/Content/icon_heart_empty.png","C:/Users/chane/RiderProjects/L3_Survival/Content/ bin/DesktopGL/Content/icon_heart_empty.xnb","TextureProcessor","Texture2DContent",180,1109,0,00363
+"C:/Users/chane/RiderProjects/L3_Survival/Content/icon_heart_full.png","C:/Users/chane/RiderProjects/L3_Survival/Content/ bin/DesktopGL/Content/icon_heart_full.xnb","TextureProcessor","Texture2DContent",181,1109,0,0050412
+"C:/Users/chane/RiderProjects/L3_Survival/Content/Obstacle (2).png","C:/Users/chane/RiderProjects/L3_Survival/Content/ bin/DesktopGL/Content/Obstacle (2).xnb","TextureProcessor","Texture2DContent",620910,4194389,0,1446725
+"C:/Users/chane/RiderProjects/L3_Survival/Content/sky1.png","C:/Users/chane/RiderProjects/L3_Survival/Content/ bin/DesktopGL/Content/sky1.xnb","TextureProcessor","Texture2DContent",1079607,9216085,0,4627252
+"C:/Users/chane/RiderProjects/L3_Survival/Content/tree_strip.png","C:/Users/chane/RiderProjects/L3_Survival/Content/ bin/DesktopGL/Content/tree_strip.xnb","TextureProcessor","Texture2DContent",17741,120085,0,0045328

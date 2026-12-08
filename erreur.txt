@@ -1,16 +1,15 @@
-System.InvalidOperationException: There is an error in XML document (15, 10).
- ---> System.InvalidOperationException: The specified type was not recognized: name='AtelierCV', namespace='http://www.univ-grenoble-alpes.fr/l3miage/jeu', at <epreuve xmlns='http://www.univ-grenoble-alpes.fr/l3miage/jeu'>.
-   at Microsoft.Xml.Serialization.GeneratedAssembly.XmlSerializationReaderJeuData.Read12_Epreuve(Boolean isNullable, Boolean checkType)
-   at Microsoft.Xml.Serialization.GeneratedAssembly.XmlSerializationReaderJeuData.Read15_Monde(Boolean isNullable, Boolean checkType)
-   at Microsoft.Xml.Serialization.GeneratedAssembly.XmlSerializationReaderJeuData.Read16_JeuData(Boolean isNullable, Boolean checkType)
-   at Microsoft.Xml.Serialization.GeneratedAssembly.XmlSerializationReaderJeuData.Read17_jeu()
-   at System.Reflection.MethodBaseInvoker.InterpretedInvoke_Method(Object obj, IntPtr* args)
-   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)
-   --- End of inner exception stack trace ---
-   at System.Xml.Serialization.XmlSerializer.Deserialize(XmlReader xmlReader, String encodingStyle, XmlDeserializationEvents events)
-   at System.Xml.Serialization.XmlSerializer.Deserialize(TextReader textReader)
-   at L3_Survival.XMLManager`1.Load(String path) in C:\Users\USER\RiderProjects\L3_Survival\C#\XmlManager.cs:line 11
-   at L3_Survival.Game1.Initialize() in C:\Users\USER\RiderProjects\L3_Survival\C#\Game1.cs:line 218
-   at Microsoft.Xna.Framework.Game.DoInitialize()
+Microsoft.Xna.Framework.Content.ContentLoadException: Could not load Assets/Characters/chat asset!
+   at Microsoft.Xna.Framework.Content.ContentManager.ReadAsset[T](String assetName, Action`1 recordDisposableObject)
+   at Microsoft.Xna.Framework.Content.ContentManager.Load[T](String assetName)
+   at L3_Survival.Scenes.World1Trial1Scene.Initialize() in C:\Users\chane\RiderProjects\L3_Survival\C#\Scenes\World1Trial1Scene.cs:line 38
+   at L3_Survival.Core.SceneManager.ChangeScene(Scene newScene) in C:\Users\chane\RiderProjects\L3_Survival\C#\Core\sceneManager.cs:line 37
+   at L3_Survival.Game1.ChangeScene(Scene nouvelleScene) in C:\Users\chane\RiderProjects\L3_Survival\C#\Game1.cs:line 111
+   at L3_Survival.Scenes.MenuScene.StartNewGame() in C:\Users\chane\RiderProjects\L3_Survival\C#\Scenes\MenuScene.cs:line 130
+   at L3_Survival.Scenes.MenuScene.Update(GameTime gameTime) in C:\Users\chane\RiderProjects\L3_Survival\C#\Scenes\MenuScene.cs:line 101
+   at L3_Survival.Core.SceneManager.Update(GameTime gameTime) in C:\Users\chane\RiderProjects\L3_Survival\C#\Core\sceneManager.cs:line 47
+   at L3_Survival.Game1.Update(GameTime gameTime) in C:\Users\chane\RiderProjects\L3_Survival\C#\Game1.cs:line 406
+   at Microsoft.Xna.Framework.Game.DoUpdate(GameTime gameTime)
+   at Microsoft.Xna.Framework.Game.Tick()
+   at Microsoft.Xna.Framework.SdlGamePlatform.RunLoop()
    at Microsoft.Xna.Framework.Game.Run(GameRunBehavior runBehavior)
-   at L3_Survival.Program.Main() in C:\Users\USER\RiderProjects\L3_Survival\C#\Program.cs:line 15
+   at L3_Survival.Program.Main() in C:\Users\chane\RiderProjects\L3_Survival\C#\program.cs:line 15

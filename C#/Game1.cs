@@ -7,11 +7,19 @@ using System.IO;
 
 namespace L3_Survival;
 
+using L3_Survival.Core;
+using L3_Survival.Scenes;
+
     /// <summary>
     /// Classe principale du jeu L3_Survival: orchestre la boucle MonoGame,
     /// recupere les regles depuis jeu.xml via XMLManager.cs et affiche le jeu
     /// </summary>
     public class Game1 : Game {
+        
+        // Gestionnaire des scènes du jeu.
+        private readonly SceneManager _sceneManager = new SceneManager();
+        
+        
         // les methodes fournit par monogame on les a utiliser depuis game:
         // gere la fenetre (taille,plein ecran) et le peripherique graphique.
         private GraphicsDeviceManager _graphics;
@@ -68,10 +76,10 @@ namespace L3_Survival;
 
         //CONSTANTES D'ECRAN ET DE NIVEAU:
         // Largeur fixe de la fenetre en pixels.
-        private const int Largeur = 850;
+        private const int Largeur = 1280;
 
         // Hauteur fixe de la fenetre en pixels.
-        private const int Hauteur = 500;
+        private const int Hauteur = 720;
 
         // Ordonnee Y du sol sur lequel marche et atterrit le joueur.
         private const int SolY = 380;
@@ -92,6 +100,27 @@ namespace L3_Survival;
         private static readonly int[] HauteursOffres = { 310, 275, 245 };
         
          // les regles lie depuis le xmlmanager qui lie le xml :
+         
+         
+         
+         /// <summary>
+         /// Permet de changer la scène actuellement affichée.
+         /// </summary>
+         public void ChangeScene(Scene nouvelleScene)
+         {
+             _sceneManager.ChangeScene(nouvelleScene);
+         }
+
+         /// <summary>
+         /// Regles de la course lues dans jeu.xml (null si le XML n'a pas pu etre lu).
+         /// Utilise par les scenes (ex : World1Trial1Scene).
+         /// </summary>
+         public JeuData.Course Course => _course;
+
+         /// <summary>
+         /// Nombre de vies au depart, lu dans jeu.xml (3 par defaut).
+         /// </summary>
+         public int ViesDepart => ViesInitiales;
          
          private int ViesInitiales {
              get {
@@ -285,7 +314,10 @@ namespace L3_Survival;
                 _fondArbres = new Background(arbres, SolY - arbres.Height * EchelleArbres, 0.5f, Largeur, EchelleArbres);
 
             Window.Title = TitreJeu;
+            ChangeScene(new MenuScene(this));
         }
+        // On démarre le jeu sur le menu principal.
+      
 
         /// <summary>
         ///Reinitialise et remplit les listes d'obstacles et d'offres selon les donnees XML.
@@ -375,8 +407,17 @@ namespace L3_Survival;
         /// Met a jour la logique de la frame : touches Escape/R, deplacement du joueur,
         /// defilement, collisions avec obstacles/offres et conditions de victoire/defaite.
         /// </summary>
+        ///
+       
        protected override void Update(GameTime gameTime) { 
             KeyboardState clavier = Keyboard.GetState(); 
+            
+            if (_sceneManager.CurrentScene != null)
+            {
+                _sceneManager.Update(gameTime);
+                base.Update(gameTime);
+                return;
+            }
             if (clavier.IsKeyDown(Keys.Escape)) 
                 Exit();
             if ((_victoire || _defaite) && clavier.IsKeyDown(Keys.R)) {
@@ -448,7 +489,18 @@ namespace L3_Survival;
         /// </summary>
         protected override void Draw(GameTime gameTime){
             GraphicsDevice.Clear(new Color(0x9a, 0xd4, 0xee));
+            
+            if (_sceneManager.CurrentScene != null)
+            {
+                GraphicsDevice.Clear(Color.Black);
+                _sceneManager.Draw(gameTime);
+                base.Draw(gameTime);
+                return;
+            }
             _spriteBatch.Begin(samplerState: SamplerState.PointClamp);
+            
+            // Si une scène est active, elle gère elle-même son affichage.
+           
 
             if (_sky != null)
                 _spriteBatch.Draw(_sky, new Rectangle(0, 0, Largeur, SolY), Color.White);

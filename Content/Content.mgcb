@@ -106,3 +106,49 @@
 /processor:TextureProcessor
 /processorParam:ColorKeyEnabled=False
 /build:cat_walk_side.png
+
+#begin Assets/Backgrounds/Menu.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/build:Assets/Backgrounds/Menu.png
+
+
+#begin Assets/Characters/chat.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:PremultiplyAlpha=True
+/build:Assets/Characters/chat.png
+
+#begin Assets/Characters/ChatCourseDroite.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:PremultiplyAlpha=True
+/build:Assets/Characters/ChatCourseDroite.png
+
+#begin Assets/Characters/ChatAnimations.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:PremultiplyAlpha=True
+/build:Assets/Characters/ChatAnimations.png
+
+#begin Assets/Objects/offre.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:PremultiplyAlpha=True
+/build:Assets/Objects/offre.png
+
+#begin Assets/Objects/obstacle.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:PremultiplyAlpha=True
+/build:Assets/Objects/obstacle.png
+
+#begin Fonts/GameFont.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/build:Fonts/GameFont.spritefont

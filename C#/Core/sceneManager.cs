@@ -1,5 +1,6 @@
-﻿using Microsoft.Xna.Framework;
+﻿#nullable enable 
 
+using Microsoft.Xna.Framework;
 namespace L3_Survival.Core
 {
     /// <summary>
@@ -39,6 +40,8 @@ namespace L3_Survival.Core
         /// <summary>
         /// Met à jour la scène actuellement active.
         /// </summary>
+        ///
+        
         public void Update(GameTime gameTime)
         {
             _currentScene?.Update(gameTime);

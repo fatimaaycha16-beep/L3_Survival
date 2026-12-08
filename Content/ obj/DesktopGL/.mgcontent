@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<SourceFileCollection xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Profile>Reach</Profile>
+  <Platform>DesktopGL</Platform>
+  <Config> </Config>
+  <SourceFiles>
+    <File>C:/Users/chane/RiderProjects/L3_Survival/Content/sky1.png</File>
+    <File>C:/Users/chane/RiderProjects/L3_Survival/Content/building.png</File>
+    <File>C:/Users/chane/RiderProjects/L3_Survival/Content/Obstacle (2).png</File>
+    <File>C:/Users/chane/RiderProjects/L3_Survival/Content/envelope.png</File>
+    <File>C:/Users/chane/RiderProjects/L3_Survival/Content/finish_flag.png</File>
+    <File>C:/Users/chane/RiderProjects/L3_Survival/Content/icon_heart_full.png</File>
+    <File>C:/Users/chane/RiderProjects/L3_Survival/Content/icon_heart_empty.png</File>
+    <File>C:/Users/chane/RiderProjects/L3_Survival/Content/building_strip.png</File>
+    <File>C:/Users/chane/RiderProjects/L3_Survival/Content/tree_strip.png</File>
+    <File>C:/Users/chane/RiderProjects/L3_Survival/Content/bug.png</File>
+    <File>C:/Users/chane/RiderProjects/L3_Survival/Content/ground1.png</File>
+    <File>C:/Users/chane/RiderProjects/L3_Survival/Content/cat_walk_side.png</File>
+    <File>C:/Users/chane/RiderProjects/L3_Survival/Content/Assets/Backgrounds/Menu.png</File>
+    <File>C:/Users/chane/RiderProjects/L3_Survival/Content/Fonts/GameFont.spritefont</File>
+  </SourceFiles>
+  <DestFiles>
+    <File xsi:nil="true" />
+    <File xsi:nil="true" />
+    <File xsi:nil="true" />
+    <File xsi:nil="true" />
+    <File xsi:nil="true" />
+    <File xsi:nil="true" />
+    <File xsi:nil="true" />
+    <File xsi:nil="true" />
+    <File xsi:nil="true" />
+    <File xsi:nil="true" />
+    <File xsi:nil="true" />
+    <File xsi:nil="true" />
+    <File xsi:nil="true" />
+    <File xsi:nil="true" />
+  </DestFiles>
+</SourceFileCollection>

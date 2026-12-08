@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PipelineBuildEvent xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <SourceFile>C:/Users/chane/RiderProjects/L3_Survival/Content/Assets/Backgrounds/Menu.png</SourceFile>
+  <SourceTime>2026-12-08T03:57:17.855282+01:00</SourceTime>
+  <DestFile>C:/Users/chane/RiderProjects/L3_Survival/Content/ bin/DesktopGL/Content/Assets/Backgrounds/Menu.xnb</DestFile>
+  <DestTime>2026-12-08T05:14:18.2169973+01:00</DestTime>
+  <Importer>TextureImporter</Importer>
+  <ImporterTime>2026-10-08T13:48:48+02:00</ImporterTime>
+  <Processor>TextureProcessor</Processor>
+  <ProcessorTime>2026-10-08T13:48:48+02:00</ProcessorTime>
+  <Dependencies />
+  <BuildAsset />
+  <BuildOutput />
+</PipelineBuildEvent>
