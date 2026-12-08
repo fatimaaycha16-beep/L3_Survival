@@ -54,5 +54,26 @@ namespace L3_Survival.Graphics
 
         // Récupérer la texture complète
         public Texture2D Texture => _texture;
+        
+        
+        public static Rectangle[] CreerFramesHorizontales(
+            int nombreFrames,
+            int largeurFrame,
+            int hauteurFrame)
+        {
+            Rectangle[] frames = new Rectangle[nombreFrames];
+
+            for (int i = 0; i < nombreFrames; i++)
+            {
+                frames[i] = new Rectangle(
+                    i * largeurFrame,
+                    0,
+                    largeurFrame,
+                    hauteurFrame
+                );
+            }
+
+            return frames;
+        }
     }
 }

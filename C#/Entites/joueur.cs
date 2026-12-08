@@ -1,3 +1,4 @@
+
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 
@@ -5,32 +6,29 @@ namespace L3_Survival
 {
     public class Joueur : Entity
     {
-        // Paramètres du déplacement
         private const float VitesseDeplacement = 250f;
-        private const float Gravite = 1000f;
-        private const float ForceSaut = -450f;
+        private const float Gravite = 900f;
+        private const float ForceSaut = -420f;
 
-        // Position du sol
-        private const float Sol = 620f;
-
+        private readonly float _solY;
         private bool _estAuSol = true;
 
-        // Constructeur
-        public Joueur()
-            : base(100, Sol - 120, 100, 120)
+        private KeyboardState _ancienClavier;
+
+        public Joueur(float x, float y, int largeur, int hauteur, float solY)
+            : base(x, y, largeur, hauteur)
         {
+            _solY = solY;
         }
 
-        public void Update(GameTime gameTime)
+        public void Update(GameTime gameTime, int largeurEcran)
         {
-            // Temps écoulé depuis la dernière mise à jour
-            float deltaTime =
-                (float)gameTime.ElapsedGameTime.TotalSeconds;
+            float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
 
             KeyboardState clavier = Keyboard.GetState();
 
             // Déplacement horizontal
-            Vitesse.X = 0;
+            Vitesse.X = 0f;
 
             if (clavier.IsKeyDown(Keys.Right))
                 Vitesse.X = VitesseDeplacement;
@@ -38,33 +36,44 @@ namespace L3_Survival
             if (clavier.IsKeyDown(Keys.Left))
                 Vitesse.X = -VitesseDeplacement;
 
-            // Saut
-            if (clavier.IsKeyDown(Keys.Space) && _estAuSol)
+            // Détection d'une nouvelle pression pour sauter
+            bool demandeSaut =
+                clavier.IsKeyDown(Keys.Space) ||
+                clavier.IsKeyDown(Keys.Up);
+
+            bool nouvellePression =
+                demandeSaut &&
+                _ancienClavier.IsKeyUp(Keys.Space) &&
+                _ancienClavier.IsKeyUp(Keys.Up);
+
+            if (nouvellePression && _estAuSol)
             {
                 Vitesse.Y = ForceSaut;
                 _estAuSol = false;
             }
 
             // Gravité
-            Vitesse.Y += Gravite * deltaTime;
+            Vitesse.Y += Gravite * dt;
 
             // Mise à jour de la position
-            Position += Vitesse * deltaTime;
+            Position += Vitesse * dt;
 
-            // Empêcher le joueur de sortir de l'écran
+            // Limites horizontales de l'écran
             if (Position.X < 0)
                 Position.X = 0;
 
-            if (Position.X > 1280 - Width)
-                Position.X = 1280 - Width;
+            if (Position.X + Width > largeurEcran)
+                Position.X = largeurEcran - Width;
 
             // Collision avec le sol
-            if (Position.Y + Height >= Sol)
+            if (Position.Y + Height >= _solY)
             {
-                Position.Y = Sol - Height;
-                Vitesse.Y = 0;
+                Position.Y = _solY - Height;
+                Vitesse.Y = 0f;
                 _estAuSol = true;
             }
+
+            _ancienClavier = clavier;
         }
     }
 }
