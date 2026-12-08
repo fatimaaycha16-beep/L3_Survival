@@ -44,6 +44,7 @@ public class JeuData{
     }
     
     // Monde2(examen) hérite de monde (la salle examen est prevu et sera ajoutée a l'étape 2)
+    [XmlType("MondeExamens", Namespace = "http://www.univ-grenoble-alpes.fr/l3miage/jeu")]
     public class MondeExamens : Monde {
     }
 
@@ -76,6 +77,7 @@ public class JeuData{
     }
 
     // premiere épreuve(la course) (seuils de vitesse , offres , obstacle)
+    [XmlType("Course", Namespace = "http://www.univ-grenoble-alpes.fr/l3miage/jeu")]
     public class Course : Epreuve {
         private int _offresMin;
         [XmlElement("offresMin")]
@@ -186,9 +188,11 @@ public class JeuData{
     }
 
     //étape 2 et 3 classes vides pour l'instant (elles doivent exister sinon jeu.xml ne peut pas être lu)
+    [XmlType("AtelierCV", Namespace = "http://www.univ-grenoble-alpes.fr/l3miage/jeu")]
     public class AtelierCV : Epreuve {
     }
-
+    
+    [XmlType("EpreuveExamen", Namespace = "http://www.univ-grenoble-alpes.fr/l3miage/jeu")]
     public class EpreuveExamen : Epreuve {
     }
 
