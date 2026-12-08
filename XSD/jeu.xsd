@@ -3,6 +3,7 @@
         xmlns:j="http://www.univ-grenoble-alpes.fr/l3miage/jeu"
         targetNamespace="http://www.univ-grenoble-alpes.fr/l3miage/jeu"
         elementFormDefault="qualified">
+
     <!-- balise du document 1 :jeu -->
     <element name="jeu" type="j:Jeu">
         <key name="cleCompetence">
@@ -43,7 +44,7 @@
         </sequence>
     </complexType>
 
-    <!--les mondes-->
+    <!-- les mondes -->
     <complexType name="Monde">
         <sequence>
             <element name="nomM" type="j:Nom"/>
@@ -183,7 +184,7 @@
         </complexContent>
     </complexType>
 
-    <!--salle d'examen-->
+    <!-- salle d'examen -->
     <complexType name="SalleExamen">
         <sequence>
             <element name="nomS" type="j:Nom"/>
@@ -207,7 +208,7 @@
         <attribute name="type" type="j:TypeObjet" use="required"/>
     </complexType>
 
-
+    <!-- Types simples et enumerations -->
     <simpleType name="EntiersPositifs">
         <restriction base="int">
             <minInclusive value="0"/>
@@ -229,7 +230,8 @@
 
     <simpleType name="Nom">
         <restriction base="string">
-            <pattern value="[A-Z][A-Za-z éèêëàâîïôöùûüç]+"/>
+            <!-- autorise chiffres,accents et _ - pour les titres et pseudos du jeu -->
+            <pattern value="[A-Za-z0-9 éèêàâîôùç'_-]+"/>
         </restriction>
     </simpleType>
 
