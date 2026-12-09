@@ -9,6 +9,7 @@ namespace L3_Survival;
 
 using L3_Survival.Core;
 using L3_Survival.Scenes;
+using L3_Survival.Models;
 
     /// <summary>
     /// Classe principale du jeu L3_Survival: orchestre la boucle MonoGame,
@@ -41,6 +42,9 @@ using L3_Survival.Scenes;
 
         //contient les regles de l'epreuve 2 (temps par CV, nombre de CV, competences = ingredients).
         private JeuData.AtelierCV _atelierCV;
+
+        //contient les regles de l'epreuve 3 (recruteur, vitesse de chute...).
+        private JeuData.Entretien _entretien;
 
         //Texture du jeu:
         //Texture du ciel en arriere-plan.
@@ -129,6 +133,16 @@ using L3_Survival.Scenes;
          /// Regles de l'atelier CV (epreuve 2) lues dans jeu.xml (null si le XML n'a pas pu etre lu).
          /// </summary>
          public JeuData.AtelierCV AtelierCV => _atelierCV;
+
+         /// <summary>
+         /// Regles de l'entretien final (epreuve 3) lues dans jeu.xml (null si le XML n'a pas pu etre lu).
+         /// </summary>
+         public JeuData.Entretien Entretien => _entretien;
+
+         /// <summary>
+         /// Message d'erreur si jeu.xml n'a pas pu etre lu (null si tout va bien).
+         /// </summary>
+         public string ErreurXml { get; private set; }
          
          private int ViesInitiales {
              get {
@@ -259,19 +273,59 @@ using L3_Survival.Scenes;
         }
 
         //<summary>
+        //Methode generique : parcourt les mondes et retourne la premiere epreuve du type T
+        //(ex : ExtraireEpreuve<JeuData.Entretien>(jeu)). Retourne null si elle n'existe pas.
+        //</summary>
+        private static T ExtraireEpreuve<T>(JeuData jeu) where T : JeuData.Epreuve {
+            if (jeu == null || jeu.listeMonde == null) return null;
+            foreach (JeuData.Monde monde in jeu.listeMonde) {
+                if (monde == null || monde.listeEpreuve == null) continue;
+                foreach (JeuData.Epreuve epreuve in monde.listeEpreuve) {
+                    if (epreuve is T trouvee) return trouvee;
+                }
+            }
+            return null;
+        }
+
+        //<summary>
         //Initialise la partie: charge XML/jeu.xml via XMLManager.cs extrait la course
         //et lance Recommencer() pour preparer le joueur et le niveau.
         //</summary>
         protected override void Initialize() {
             string cheminXml = Path.Combine(AppContext.BaseDirectory, "XML", "jeu.xml");
-            if (File.Exists(cheminXml)) {
-                var xmlManager = new XMLManager<JeuData>();
-                _donneesJeu = xmlManager.Load(cheminXml);
+            if (!File.Exists(cheminXml)) {
+                ErreurXml = "Fichier introuvable : " + cheminXml;
+                Console.WriteLine(ErreurXml);
+            }
+            else {
+                try {
+                    var xmlManager = new XMLManager<JeuData>();
+                    _donneesJeu = xmlManager.Load(cheminXml);
+                }
+                catch (Exception ex) {
+                    // on garde le message pour l'afficher et on l'ecrit dans erreur_xml.txt
+                    ErreurXml = ex.Message;
+                    if (ex.InnerException != null)
+                        ErreurXml += " / " + ex.InnerException.Message;
+                    File.WriteAllText("erreur_xml.txt", ex.ToString());
+                    Console.WriteLine(ex);
+                }
                 _course = ExtraireCourse(_donneesJeu);
                 _atelierCV = ExtraireAtelierCV(_donneesJeu);
 
                 // test console (etape 2) : on verifie que l'atelier CV est bien lu
                 Console.WriteLine(_atelierCV);
+
+                _entretien = ExtraireEpreuve<JeuData.Entretien>(_donneesJeu);
+
+                // test console (epreuve 3, etape 2) : on verifie que l'entretien est bien lu
+                Console.WriteLine(_entretien);
+                if (_entretien != null)
+                    EpreuveEntretien.TestConsole(_entretien);
+
+                // test console (etape 3) : on joue 2 CV sans graphique
+                if (_atelierCV != null && _course != null)
+                    EpreuveAtelierCV.TestConsole(_atelierCV, _course);
             }
             Recommencer();
             base.Initialize();

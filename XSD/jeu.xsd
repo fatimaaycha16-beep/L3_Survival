@@ -152,6 +152,10 @@
             <extension base="j:Epreuve">
                 <sequence>
                     <element name="recruteur" type="j:Recruteur"/>
+                    <!-- vitesse de chute des competences (pixels par seconde) -->
+                    <element name="vitesseChute" type="j:EntiersPositifs"/>
+                    <!-- temps entre deux competences qui tombent (millisecondes) -->
+                    <element name="delaiApparition" type="j:EntiersPositifs"/>
                 </sequence>
             </extension>
         </complexContent>
@@ -161,6 +165,9 @@
         <sequence>
             <element name="jaugeMax" type="j:EntiersPositifs"/>
             <element name="humeur" type="j:Humeur"/>
+            <!-- a partir de combien de points de jauge le recruteur devient neutre / conquis -->
+            <element name="seuilNeutre" type="j:EntiersPositifs"/>
+            <element name="seuilConquis" type="j:EntiersPositifs"/>
         </sequence>
     </complexType>
 

@@ -70,9 +70,8 @@ namespace L3_Survival.Scenes
 
             if (entreeAppuyee || clicSurBouton)
             {
-                // L'epreuve 2 n'existe pas encore : pour l'instant on revient au menu.
-                // A l'etape 4, on remplacera par : new World1Trial2Scene(Game)
-                Game.ChangeScene(new MenuScene(Game));
+                // On passe a l'epreuve 2 : l'atelier CV
+                Game.ChangeScene(new World1Trial2Scene(Game));
             }
         }
 

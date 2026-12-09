@@ -148,6 +148,118 @@
 /processorParam:PremultiplyAlpha=True
 /build:Assets/Objects/obstacle.png
 
+#begin Assets/Ingredients/java.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:PremultiplyAlpha=True
+/build:Assets/Ingredients/java.png
+
+#begin Assets/Ingredients/sql.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:PremultiplyAlpha=True
+/build:Assets/Ingredients/sql.png
+
+#begin Assets/Ingredients/python.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:PremultiplyAlpha=True
+/build:Assets/Ingredients/python.png
+
+#begin Assets/Ingredients/git.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:PremultiplyAlpha=True
+/build:Assets/Ingredients/git.png
+
+#begin Assets/Ingredients/html.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:PremultiplyAlpha=True
+/build:Assets/Ingredients/html.png
+
+#begin Assets/Ingredients/agile.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:PremultiplyAlpha=True
+/build:Assets/Ingredients/agile.png
+
+#begin Assets/Ingredients/procrastination.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:PremultiplyAlpha=True
+/build:Assets/Ingredients/procrastination.png
+
+#begin Assets/Ingredients/bug_perime.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:PremultiplyAlpha=True
+/build:Assets/Ingredients/bug_perime.png
+
+#begin Assets/Ingredients/sommeil.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:PremultiplyAlpha=True
+/build:Assets/Ingredients/sommeil.png
+
+#begin Assets/Ingredients/malbouffe.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:PremultiplyAlpha=True
+/build:Assets/Ingredients/malbouffe.png
+
+#begin Assets/Backgrounds/bureau.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:PremultiplyAlpha=True
+/build:Assets/Backgrounds/bureau.png
+
+#begin Assets/Characters/recruteur_enerve.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:PremultiplyAlpha=True
+/build:Assets/Characters/recruteur_enerve.png
+
+#begin Assets/Characters/recruteur_neutre.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:PremultiplyAlpha=True
+/build:Assets/Characters/recruteur_neutre.png
+
+#begin Assets/Characters/recruteur_conquis.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:PremultiplyAlpha=True
+/build:Assets/Characters/recruteur_conquis.png
+
+#begin Assets/Objects/convention.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:PremultiplyAlpha=True
+/build:Assets/Objects/convention.png
+
+#begin Assets/Objects/portail.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/processorParam:PremultiplyAlpha=True
+/build:Assets/Objects/portail.png
+
 #begin Fonts/GameFont.spritefont
 /importer:FontDescriptionImporter
 /processor:FontDescriptionProcessor

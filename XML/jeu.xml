@@ -78,7 +78,18 @@
                 </offre>
             </offres>
 
+            <!-- un obstacle par ligne, dans l'ordre ou ils arrivent pendant la course -->
             <obstacles>
+                <obstacle type="dossier"/>
+                <obstacle type="dossier"/>
+                <obstacle type="bug"/>
+                <obstacle type="dossier"/>
+                <obstacle type="bug"/>
+                <obstacle type="dossier"/>
+                <obstacle type="dossier"/>
+                <obstacle type="bug"/>
+                <obstacle type="dossier"/>
+                <obstacle type="bug"/>
                 <obstacle type="dossier"/>
                 <obstacle type="bug"/>
             </obstacles>
@@ -89,7 +100,7 @@
             <nomE>Atelier CV</nomE>
             <ordre>2</ordre>
             <intro>Prepare ton CV</intro>
-            <tempsParCV>30</tempsParCV>
+            <tempsParCV>7</tempsParCV>
             <cvAServir>3</cvAServir>
 
             <competences>
@@ -137,6 +148,21 @@
                     <image>malbouffe</image>
                 </competence>
             </competences>
+        </epreuve>
+
+        <!-- Epreuve 3 : l'entretien final (les competences tombent du haut de l'ecran) -->
+        <epreuve xsi:type="j:Entretien" idE="04">
+            <nomE>Entretien</nomE>
+            <ordre>3</ordre>
+            <intro>Convaincs le recruteur</intro>
+            <recruteur>
+                <jaugeMax>10</jaugeMax>
+                <humeur>enerve</humeur>
+                <seuilNeutre>4</seuilNeutre>
+                <seuilConquis>8</seuilConquis>
+            </recruteur>
+            <vitesseChute>180</vitesseChute>
+            <delaiApparition>900</delaiApparition>
         </epreuve>
 
     </monde>

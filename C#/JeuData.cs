@@ -8,6 +8,10 @@ namespace L3_Survival;
 [Serializable]
 [XmlRoot("jeu", Namespace = "http://www.univ-grenoble-alpes.fr/l3miage/jeu")]
 public class JeuData{
+    // namespace du XML (le meme que dans jeu.xsd). Il doit etre donne a chaque classe
+    // pour que les xsi:type="j:Course", "j:AtelierCV"... soient reconnus a la lecture.
+    public const String NS = "http://www.univ-grenoble-alpes.fr/l3miage/jeu";
+
     [XmlElement("titre")] public String _Titre{ get; set; }
 
     // vies de départ entre 0 et 3
@@ -32,6 +36,7 @@ public class JeuData{
 
     // Représente un monde et autorise la sous classe MondeExamens(pour exprimer l'heritage avec xmlinclude)
     [XmlInclude(typeof(MondeExamens))]
+    [XmlType(Namespace = NS)]
     public class Monde {
         [XmlAttribute("numero")] public int _Numero { get; set; }
         [XmlElement("nomM")] public String _NomM { get; set; }
@@ -44,6 +49,7 @@ public class JeuData{
     }
     
     // Monde2(examen) hérite de monde (la salle examen est prevu et sera ajoutée a l'étape 2)
+    [XmlType(Namespace = NS)]
     public class MondeExamens : Monde {
     }
 
@@ -51,6 +57,8 @@ public class JeuData{
     [XmlInclude(typeof(Course))]
     [XmlInclude(typeof(AtelierCV))]
     [XmlInclude(typeof(EpreuveExamen))]
+    [XmlInclude(typeof(Entretien))]
+    [XmlType(Namespace = NS)]
     public abstract class Epreuve {
         // idE est seuelement en lecture (init) et fait 2 chiffres
         private String _idE;
@@ -76,6 +84,7 @@ public class JeuData{
     }
 
     // premiere épreuve(la course) (seuils de vitesse , offres , obstacle)
+    [XmlType(Namespace = NS)]
     public class Course : Epreuve {
         private int _offresMin;
         [XmlElement("offresMin")]
@@ -126,6 +135,7 @@ public class JeuData{
     }
     
     // Conteneur de la liste d'offres
+    [XmlType(Namespace = NS)]
     public class Offres{
         [XmlElement("offre")] public List<Offre> listeOffre { get; set; }
 
@@ -134,6 +144,7 @@ public class JeuData{
         }
     }
 
+    [XmlType(Namespace = NS)]
     public class Offre {
         private String _idO;
         [XmlAttribute("idO")]
@@ -158,6 +169,7 @@ public class JeuData{
     }
 
     // Compétence exigée sur une offre
+    [XmlType(Namespace = NS)]
     public class Exigence {
         [XmlAttribute("competence")] public String _Competence { get; set; }
 
@@ -167,6 +179,7 @@ public class JeuData{
     }
 
     // Conteneur de la liste d'obstacles
+    [XmlType(Namespace = NS)]
     public class Obstacles {
         [XmlElement("obstacle")] public List<Obstacle> listeObstacle { get; set; }
 
@@ -176,6 +189,7 @@ public class JeuData{
     }
     
     //enumeration du type obstacle( soit beug soit dossier)
+    [XmlType(Namespace = NS)]
     public class Obstacle {
         [XmlAttribute("type")] public TypeObstacle _Type { get; set; }
 
@@ -186,6 +200,7 @@ public class JeuData{
     }
 
     // deuxieme épreuve (l'atelier CV) : temps par CV, nombre de CV a servir et competences (= ingredients)
+    [XmlType(Namespace = NS)]
     public class AtelierCV : Epreuve {
         private int _tempsParCV;
         [XmlElement("tempsParCV")]
@@ -239,6 +254,7 @@ public class JeuData{
     }
 
     // Conteneur de la liste des competences
+    [XmlType(Namespace = NS)]
     public class Competences {
         [XmlElement("competence")] public List<Competence> listeCompetence { get; set; }
 
@@ -248,6 +264,7 @@ public class JeuData{
     }
 
     // Une competence = un ingredient du comptoir (bon ingredient ou piege)
+    [XmlType(Namespace = NS)]
     public class Competence {
         private String _idC;
         [XmlAttribute("idC")]
@@ -292,7 +309,76 @@ public class JeuData{
         }
     }
 
+    [XmlType(Namespace = NS)]
     public class EpreuveExamen : Epreuve {
+    }
+
+    // troisieme épreuve (l'entretien final) : le recruteur, la vitesse de chute et le rythme d'apparition
+    [XmlType(Namespace = NS)]
+    public class Entretien : Epreuve {
+        [XmlElement("recruteur")] public Recruteur _Recruteur { get; set; }
+
+        private int _vitesseChute;
+        [XmlElement("vitesseChute")]
+        public int _VitesseChute {
+            get{ return _vitesseChute; }
+            set{
+                if (value <= 0){
+                    throw new ArgumentException("La vitesse de chute doit etre positive");
+                }
+                _vitesseChute = value;
+            }
+        }
+
+        private int _delaiApparition;
+        [XmlElement("delaiApparition")]
+        public int _DelaiApparition {
+            get{ return _delaiApparition; }
+            set{
+                if (value <= 0){
+                    throw new ArgumentException("Le delai d'apparition doit etre positif");
+                }
+                _delaiApparition = value;
+            }
+        }
+
+        public Entretien() {
+            _Recruteur = new Recruteur();
+            _vitesseChute = 180;
+            _delaiApparition = 900;
+        }
+
+        public override string ToString() {
+            return "Entretien : vitesse " + _VitesseChute + " px/s, une competence toutes les "
+                   + _DelaiApparition + " ms\n  " + _Recruteur;
+        }
+    }
+
+    // le recruteur de l'entretien : sa jauge et son humeur de depart
+    [XmlType(Namespace = NS)]
+    public class Recruteur {
+        [XmlElement("jaugeMax")] public int _JaugeMax { get; set; }
+        [XmlElement("humeur")] public TypeHumeur _Humeur { get; set; }
+        [XmlElement("seuilNeutre")] public int _SeuilNeutre { get; set; }
+        [XmlElement("seuilConquis")] public int _SeuilConquis { get; set; }
+
+        public enum TypeHumeur {
+            [XmlEnum("enerve")] ENERVE,
+            [XmlEnum("neutre")] NEUTRE,
+            [XmlEnum("conquis")] CONQUIS
+        }
+
+        public Recruteur() {
+            _JaugeMax = 10;
+            _Humeur = TypeHumeur.ENERVE;
+            _SeuilNeutre = 4;
+            _SeuilConquis = 8;
+        }
+
+        public override string ToString() {
+            return "Recruteur : jauge max " + _JaugeMax + ", humeur de depart " + _Humeur
+                   + " (neutre a " + _SeuilNeutre + ", conquis a " + _SeuilConquis + ")";
+        }
     }
 
     public override string ToString() {

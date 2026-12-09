@@ -15,12 +15,16 @@
         <None Update="level.xml">
           <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
+        <!-- copie jeu.xml et jeu.xsd a cote du .exe (le jeu les lit dans bin/.../XML) -->
+        <None Update="XML\**\*.xml">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="XSD\**\*.xsd">
+          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.*"/>
         <PackageReference Include="MonoGame.Content.Builder.Task" Version="3.8.*"/>
-    </ItemGroup>
-    <ItemGroup>
-      <Folder Include="Content\Assets\Ingredients\" />
     </ItemGroup>
 </Project>
