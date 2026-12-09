@@ -3,13 +3,13 @@ using Microsoft.Xna.Framework.Input;
 
 namespace L3_Survival
 {
-    public class Joueur
+    /// <summary>
+    /// Le chat que dirige le joueur pendant la course.
+    /// Il HERITE de Entity : on recupere Position, Width, Height, Bounds,
+    /// Vitesse et Touche(). Il redefinit Update() pour ajouter le saut et la gravite.
+    /// </summary>
+    public class Joueur : Entity
     {
-        public Vector2 Position;
-        public int Largeur;
-        public int Hauteur;
-
-        private float vitesseY = 0f;
         private const float Gravite = 900f;
         private const float ForceSaut = -520f; // saut plus haut (avant : -420)
 
@@ -18,37 +18,22 @@ namespace L3_Survival
 
         private KeyboardState ancienClavier;
 
-        public Rectangle Bounds =>
-            new Rectangle(
-                (int)Position.X,
-                (int)Position.Y,
-                Largeur,
-                Hauteur
-            );
-        
-        public bool Touche(Entity autre)
-        {
-            return Bounds.Intersects(autre.Bounds);
-        }
-
         public Joueur(
             float x,
             float y,
             int largeur,
             int hauteur,
             float solY)
+            : base(x, y, largeur, hauteur)
         {
-            Position = new Vector2(x, y);
-
-            Largeur = largeur;
-            Hauteur = hauteur;
-
             this.solY = solY;
         }
-        
-        
 
-        public void Update(GameTime gameTime)
+        /// <summary>
+        /// Saut, gravite et collision avec le sol.
+        /// La vitesse verticale est rangee dans Vitesse.Y (herite de Entity).
+        /// </summary>
+        public override void Update(GameTime gameTime)
         {
             float dt =
                 (float)gameTime.ElapsedGameTime.TotalSeconds;
@@ -67,23 +52,25 @@ namespace L3_Survival
 
             if (nouvellePression && estAuSol)
             {
-                vitesseY = ForceSaut;
+                Vitesse.Y = ForceSaut;
                 estAuSol = false;
             }
 
-            // Gravité.
-            vitesseY += Gravite * dt;
-            Position.Y += vitesseY * dt;
+            // Gravite.
+            Vitesse.Y += Gravite * dt;
+
+            // X ne change jamais : le joueur reste a gauche (Vitesse.X = 0).
+            // base.Update() applique la vitesse a la position.
+            base.Update(gameTime);
 
             // Collision avec le sol.
-            if (Position.Y >= solY - Hauteur)
+            if (Position.Y >= solY - Height)
             {
-                Position.Y = solY - Hauteur;
-                vitesseY = 0f;
+                Position.Y = solY - Height;
+                Vitesse.Y = 0f;
                 estAuSol = true;
             }
 
-            // X ne change jamais : le joueur reste à gauche.
             ancienClavier = clavier;
         }
     }
