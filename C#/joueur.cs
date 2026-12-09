@@ -1,83 +1,73 @@
+using System;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Input;
 
 namespace L3_Survival
 {
-    public class Joueur
+    // Le chat contrôlé par le joueur. Il hérite de Entity (Position, Width, Height)
+    public class Joueur : Entity
     {
-        public Vector2 Position;
-        public int Largeur;
-        public int Hauteur;
-
-        private float vitesseY = 0f;
         private const float Gravite = 900f;
         private const float ForceSaut = -420f;
 
-        private float solY;
-        private bool estAuSol = true;
+        private float _vitesseX;
+        private float _vitesseY;
+        private float _solY;
+        private bool _estAuSol;
+        private Rectangle _zoneJeu; // limites de l'écran
 
-        private KeyboardState ancienClavier;
-
-        public Rectangle Bounds =>
-            new Rectangle(
-                (int)Position.X,
-                (int)Position.Y,
-                Largeur,
-                Hauteur
-            );
-
-        public Joueur(
-            float x,
-            float y,
-            int largeur,
-            int hauteur,
-            float solY)
+        // la vitesse ne peut pas être négative
+        public float VitesseX
         {
-            Position = new Vector2(x, y);
-
-            Largeur = largeur;
-            Hauteur = hauteur;
-
-            this.solY = solY;
+            get { return _vitesseX; }
+            set { _vitesseX = value >= 0 ? value : 0; }
+        }
+        public Joueur(float x, float y, int width, int height, float solY)
+            : base(x, y, width, height)
+        {
+            _solY = solY;
+            _vitesseX = 240f;
+            _vitesseY = 0f;
+            _estAuSol = true;
+            _zoneJeu = Rectangle.Empty;
         }
 
-        public void Update(GameTime gameTime)
+        // définit la zone où le chat peut aller
+        public void SetZoneJeu(Rectangle zone)
         {
-            float dt =
-                (float)gameTime.ElapsedGameTime.TotalSeconds;
+            _zoneJeu = zone;
+        }
 
+        public void Update(GameTime gameTime) {
+            float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
             KeyboardState clavier = Keyboard.GetState();
 
-            // Saut uniquement lorsque le joueur est au sol.
-            bool demandeSaut =
-                clavier.IsKeyDown(Keys.Space) ||
-                clavier.IsKeyDown(Keys.Up);
+            // déplacement horizontal
+            if (clavier.IsKeyDown(Keys.Left) || clavier.IsKeyDown(Keys.Q))
+                Position.X -= _vitesseX * dt;
+            if (clavier.IsKeyDown(Keys.Right) || clavier.IsKeyDown(Keys.D))
+                Position.X += _vitesseX * dt;
 
-            bool nouvellePression =
-                demandeSaut &&
-                ancienClavier.IsKeyUp(Keys.Space) &&
-                ancienClavier.IsKeyUp(Keys.Up);
-
-            if (nouvellePression && estAuSol)
-            {
-                vitesseY = ForceSaut;
-                estAuSol = false;
+            // saut, seulement si on est au sol
+            if ((clavier.IsKeyDown(Keys.Space) || clavier.IsKeyDown(Keys.Up)) && _estAuSol) {
+                _vitesseY = ForceSaut;
+                _estAuSol = false;
             }
 
-            // Gravité.
-            vitesseY += Gravite * dt;
-            Position.Y += vitesseY * dt;
+            // gravité
+            _vitesseY += Gravite * dt;
+            Position.Y += _vitesseY * dt;
 
-            // Collision avec le sol.
-            if (Position.Y >= solY - Hauteur)
-            {
-                Position.Y = solY - Hauteur;
-                vitesseY = 0f;
-                estAuSol = true;
+            // collision avec le sol
+            if (Position.Y >= _solY - Height) {
+                Position.Y = _solY - Height;
+                _vitesseY = 0f;
+                _estAuSol = true;
             }
 
-            // X ne change jamais : le joueur reste à gauche.
-            ancienClavier = clavier;
+            // le chat reste dans l'écran (comme Player.cs du prof)
+            if (_zoneJeu.Width > 0)
+                Position.X = Math.Clamp(Position.X, _zoneJeu.Left, _zoneJeu.Right - Width);
         }
     }
 }

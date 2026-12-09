@@ -1,43 +1,36 @@
 ﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 
-namespace L3_Survival {
-    public class Entity {
-        public Vector2 Position;
-        public Vector2 Vitesse;      //(0,0) = ne bouge pas
-        public int Width;
-        public int Height;
-        public const int MaxCollisions = 3;
-        public int NbCollisions;
+namespace L3_Survival;
 
-        
-        public bool EstArrete => NbCollisions >= MaxCollisions;
+/// <summary>
+/// Classe de base pour les objets mobiles qui heritent de Sprite.
+/// </summary>
+public class Entity : Sprite
+{
+    /// <summary>
+    /// Vitesse de deplacement en pixels par seconde.
+    /// </summary>
+    public Vector2 Vitesse;
 
-        private bool touch;     //compte combien de fois en vas toucher un element 
-        public Entity(float x, float y, int width, int height) {
-            Position = new Vector2(x, y);
-            Vitesse = Vector2.Zero;
-            Width = width;
-            Height = height;
-        }
+    /// <summary>
+    /// Initialise une entite a partir de sa texture, sa position et ses dimensions.
+    /// </summary>
+    public Entity(Texture2D texture, Vector2 position, int width, int height)
+        : base(texture, position, width, height)
+    {
+        Vitesse = Vector2.Zero;
+    }
 
-        public Rectangle Bounds =>
-            new Rectangle((int)Position.X, (int)Position.Y, Width, Height);
+    /// <summary>
+    /// Met a jour la position de l'entite si elle est active.
+    /// </summary>
+    public override void Update(GameTime gameTime)
+    {
+        if (!IsActive)
+            return;
 
-        public bool Touche(Entity autre) => Bounds.Intersects(autre.Bounds);
-
-        public virtual void Update() {
-            if (EstArrete) return;   // apres 3 collisions, elle ne bouge plus
-            Position += Vitesse;
-        }
-
-        public void GererCollision(Entity autre) {
-            bool touche = Touche(autre);
-
-            // On compte seulement au moment ou le contact COMMENCE
-            if (touche && !touch)
-                NbCollisions++;
-
-            touch = touche;
-        }
+        float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
+        Position += Vitesse * dt;
     }
 }
