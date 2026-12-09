@@ -25,12 +25,13 @@ public class Entity : Sprite
     /// <summary>
     /// met a jour la position de l'entite si elle est active
     /// </summary>
-    public override void Update(GameTime gameTime)
+    public override void Update(GameTime gameTime) 
     {
         if (!IsActive)
+        {
             return;
+        }
 
         float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
         Position += Vitesse * dt;
     }
-}

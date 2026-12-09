@@ -57,10 +57,10 @@ public class Game1 : Game
 
     //texture du sol defilant au premier plan
     private Texture2D _ground;
-     // Largeur fixe de la fenetre en pixels
+     // Largeur fixe de la fenetre
     private const int Largeur = 850;
 
-    //hauteur fixe de la fenetre en pixels
+    //hauteur fixe de la fenetre 
     private const int Hauteur = 500;
     //ordonnee Y du sol sur lequel marche et atterrit le joueur
     private const int SolY = 380;
@@ -115,17 +115,18 @@ public class Game1 : Game
     /// </summary>
     private static JeuData.Course ExtraireCourse(JeuData jeu)
     {
-        if (jeu == null || jeu.listeMonde == null)
+        if (jeu == null || jeu.listeMonde == null){
             return null;
-
+        }
         foreach (JeuData.Monde monde in jeu.listeMonde) {
-            if (monde == null || monde.listeEpreuve == null)
+            if (monde == null || monde.listeEpreuve == null){
                 continue;
-
+            }
             foreach (JeuData.Epreuve epreuve in monde.listeEpreuve)
             {
-                if (epreuve is JeuData.Course course)
+                if (epreuve is JeuData.Course course){
                     return course;
+                }
             }
         }
 
@@ -145,7 +146,9 @@ public class Game1 : Game
         _course = ExtraireCourse(_donneesJeu);
 
         if (_course == null || _course._Offres?.listeOffre == null || _course._Offres.listeOffre.Count == 0)
+        {
             throw new InvalidDataException("jeu.xml ne contient pas d'epreuve Course avec des offres");
+        }
 
         base.Initialize();
     }
@@ -189,9 +192,14 @@ public class Game1 : Game
         Texture2D arbres = ChargerImage("tree_strip");
 
         if (batiments != null)
+        {
             _fondBatiments = new Background(batiments, SolY - batiments.Height, 0.25f, Largeur);
+        }
+
         if (arbres != null)
+        {
             _fondArbres = new Background(arbres, SolY - arbres.Height * EchelleArbres, 0.5f, Largeur, EchelleArbres);
+        }
 
         Window.Title = _donneesJeu._Titre;
 
@@ -276,7 +284,9 @@ public class Game1 : Game
     {
         KeyboardState clavier = Keyboard.GetState();
         if (clavier.IsKeyDown(Keys.Escape))
+        {
             Exit();
+        }
 
         if ((_victoire || _defaite) && clavier.IsKeyDown(Keys.R)) {
             Recommencer();
@@ -299,10 +309,14 @@ public class Game1 : Game
         _distance += _vitesse * dt;
 
         foreach (Obstacle obs in _obstacles)
+        {
             obs.Update(gameTime, _distance, _temps, niveau);
+        }
 
         foreach (Offre offre in _offres)
+        {
             offre.Update(gameTime, _distance);
+        }
 
         foreach (Obstacle obs in _obstacles)
         {
@@ -328,16 +342,25 @@ public class Game1 : Game
         }
 
         if (_fondBatiments != null)
+        {
             _fondBatiments.Update(gameTime, _vitesse / 60f);
+        }
+
         if (_fondArbres != null)
+        {
             _fondArbres.Update(gameTime, _vitesse / 60f);
+        }
 
         _solDecalage += _vitesse * dt;
         if (_solDecalage >= 150f)
+        {
             _solDecalage -= 150f;
+        }
 
         if (EstAuSol())
+        {
             _tempsMarche += dt;
+        }
 
         if (!_defaite && _distance >= DistanceFin)
         {
@@ -346,11 +369,18 @@ public class Game1 : Game
         }
 
         if (_victoire)
+        {
             Window.Title = "VICTOIRE | Epreuve 01 validee (" + _offresCollectees + " offres) | R pour rejouer";
-        else if (_defaite)
+        }
+        else if (_defaite){
             Window.Title = (_vies <= 0 ? "GAME OVER | plus de coeurs" : "GAME OVER | il faut au moins " + _course._OffresMin + " offres") + " | R pour recommencer";
+        }
         else
-            Window.Title = _donneesJeu._Titre + " | Vies "+ _vies + " | Offres " + _offresCollectees + "/" + _course._Offres.listeOffre.Count + "(" + "min" + _course._OffresMin + ")"+" | V" + Niveau();
+        {
+            Window.Title = _donneesJeu._Titre + " | Vies " + _vies + " | Offres " + _offresCollectees + "/" +
+                           _course._Offres.listeOffre.Count + "(" + "min" + _course._OffresMin + ")" + " | V" +
+                           Niveau();
+        }
 
         base.Update(gameTime);
     }
@@ -364,31 +394,47 @@ public class Game1 : Game
         _spriteBatch.Begin(samplerState: SamplerState.PointClamp);
 
         if (_sky != null)
+        {
             _spriteBatch.Draw(_sky, new Rectangle(0, 0, Largeur, SolY), Color.White);
+        }
 
         if (_fondBatiments != null)
+        {
             _fondBatiments.Draw(_spriteBatch);
+        }
+
         if (_fondArbres != null)
+        {
             _fondArbres.Draw(_spriteBatch);
+        }
+
         DessinerSol();
 
         float xDrapeau = DistanceFin - _distance + 100;
         if (_flag != null && xDrapeau > -100 && xDrapeau < Largeur + 100)
+        {
             _spriteBatch.Draw(_flag, new Rectangle((int)xDrapeau, SolY - 130, 65, 130), Color.White);
+        }
 
         //chaque sprite se dessine via Sprite.Draw (les elements inactifs sont ignores)
         foreach (Offre offre in _offres)
+        {
             offre.Draw(_spriteBatch);
+        }
 
         foreach (Obstacle obs in _obstacles)
+        {
             obs.Draw(_spriteBatch);
+        }
 
         DessinerChat();
 
         for (int i = 0; i < _donneesJeu._ViesInitiales; i++) {
             Texture2D coeur = i < _vies ? _heartFull : _heartEmpty;
             if (coeur != null)
+            {
                 _spriteBatch.Draw(coeur, new Rectangle(14 + i * 34, 8, 28, 28), Color.White);
+            }
         }
 
         _spriteBatch.Draw(_pixel, new Rectangle(30, 486, 790, 8), Color.Black);
@@ -414,17 +460,22 @@ public class Game1 : Game
         _spriteBatch.Draw(_pixel, new Rectangle(0, SolY, Largeur, Hauteur - SolY), Color.SandyBrown);
 
         if (_ground == null)
+        {
             return;
+        }
 
         Rectangle? source = null;
         if (_ground.Width == 64)
+        {
             source = new Rectangle(7, 8, 50, 44);
-
+        }
         const int largeurTuile = 150;
         const int hauteurTuile = 132;
 
         for (int x = -(int)_solDecalage; x < Largeur; x += largeurTuile)
+        {
             _spriteBatch.Draw(_ground, new Rectangle(x, SolY, largeurTuile, hauteurTuile), source, Color.White);
+        }
     }
 
     /// <summary>
@@ -433,7 +484,10 @@ public class Game1 : Game
     private void DessinerChat()
     {
         if (_catWalk == null)
+        {
             return;
+        }
+
         _joueur.Draw(_spriteBatch);
     }
 
