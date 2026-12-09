@@ -19,7 +19,6 @@ public class Game1 : Game
     private SpriteBatch _spriteBatch;
     
     private Texture2D _pixel;
-
     //represente le personnage joueur (position,saut,Bounds)
     private Joueur _joueur;
 
@@ -28,7 +27,6 @@ public class Game1 : Game
 
     //contient les regles et listes specifiques a l'epreuve Course (_OffresMin,_SeuilVitese2/3,_Offres,_Obstacles).
     private JeuData.Course _course;
-
     //Texture du ciel en arriere plan.
     private Texture2D _sky;
 
@@ -37,23 +35,21 @@ public class Game1 : Game
 
     //texture des obstacles mobiles de type bug
     private Texture2D _bug;
-
     //texture des enveloppes representant les offres a collecter
     private Texture2D _envelope;
 
     //texture du drapeau marquant la fin de la course (DistanceFin)
     private Texture2D _flag;
-
-    //texture d'un coeur plein (vie restante)
+    //coeur plein (vie restante)
     private Texture2D _heartFull;
 
-    //texture d'un coeur vide (vie perdue)
+    //coeur vide (vie perdue)
     private Texture2D _heartEmpty;
 
-    //Planche de sprites du chat (animation de marche)
+    //le chat et cets le joueur
     private Texture2D _catWalk;
 
-    //defilemnmet leng pour les batimants
+    //defilement leng pour les batimants
     private Background _fondBatiments;
 
     //calque parallaxe des arbres (defilement intermediaire)
@@ -61,74 +57,52 @@ public class Game1 : Game
 
     //texture du sol defilant au premier plan
     private Texture2D _ground;
-
-    // Largeur fixe de la fenetre en pixels.
+     // Largeur fixe de la fenetre en pixels
     private const int Largeur = 850;
 
-    // Hauteur fixe de la fenetre en pixels.
+    //hauteur fixe de la fenetre en pixels
     private const int Hauteur = 500;
-
-    // Ordonnee Y du sol sur lequel marche et atterrit le joueur.
+    //ordonnee Y du sol sur lequel marche et atterrit le joueur
     private const int SolY = 380;
 
-    // Distance totale a parcourir pour atteindre l'arrivee de la course.
+    //distance totale a parcourir pour atteindre l'arrivee de la course
     private const float DistanceFin = 3600f;
 
-    // Facteur d'echelle applique au calque des arbres.
+    //hacteur dechelle applique au calque des arbres
     private const float EchelleArbres = 0.95f;
-
-    // Vitesses de defilement en pixels par seconde (index 0 inutilise, 1=V1, 2=V2, 3=V3).
+    //vitesses de defilement en pixels par seconde (index 0 inutilise,1=V1,2=V2,3=V3)
     private static readonly float[] VitessesNiveau = { 0f, 192f, 288f, 408f };
 
-    // Hauteurs Y possibles pour placer les enveloppes/offres.
+    //Hauteurs Y possibles pour placer les enveloppes/offres
     private static readonly int[] HauteursOffres = { 310, 275, 245 };
 
-    // Regles lues depuis jeu.xml via XMLManager (les valeurs par defaut sont definies dans JeuData et Course).
-
-    // Nombre de vies restantes de la partie.
+    //regles lues depuis jeu.xml via XMLManager (les valeurs par defaut sont definies dans JeuData et Course)
+    
     private int _vies;
-
-    // Nombre d'offres ramassees par le joueur.
     private int _offresCollectees;
-
-    // Vitesse courante de defilement en pixels par seconde.
     private float _vitesse;
-
-    // Distance parcourue depuis le debut de l'epreuve.
     private float _distance;
-
-    // Temps ecoule depuis le debut de la partie en secondes.
     private float _temps;
-
-    // Decalage horizontal courant du sol en pixels.
     private float _solDecalage;
-
-    // Temps cumule de marche au sol en secondes pour l'animation du chat.
     private float _tempsMarche;
-
-    // Vrai si la condition de victoire est atteinte a l'arrivee.
     private bool _victoire;
-
-    // Vrai si la partie est perdue (plus de vies ou objectifs non atteints).
     private bool _defaite;
 
-    // Generateur pseudo-aleatoire pour les positions et phases.
+    //generateur pseudo-aleatoire pour les positions et phases
     private readonly Random _hasard = new Random();
 
-    // Liste des obstacles du niveau (chaque Obstacle porte TypeObstacle, MondeX, Phase, DejaTouche).
+    //liste des obstacles du niveau (chaque Obstacle porte TypeObstacle,MondeX,Phase,DejaTouche).
     private readonly List<Obstacle> _obstacles = new();
 
-    // Liste des offres du niveau (chaque Offre porte MondeX, BaseY, EstCollectee).
+    //liste des offres du niveau (chaque Offre porte MondeX,BaseY,EstCollectee).
     private readonly List<Offre> _offres = new();
 
-    /// <summary>
-    /// Constructeur de Game1 : initialise GraphicsDeviceManager, la taille de fenetre,
-    /// le dossier Content et la visibilite du curseur souris.
-    /// </summary>
+    //<summary>
+    //Constructeur de Game1 : initialise GraphicsDeviceManager+ la taille de fenetre +le dossier Content et la visibilite du curseur souris
+    //</summary>
     public Game1()
     {
-        _graphics = new GraphicsDeviceManager(this)
-        {
+        _graphics = new GraphicsDeviceManager(this) {
             PreferredBackBufferWidth = Largeur,
             PreferredBackBufferHeight = Hauteur
         };
@@ -137,15 +111,14 @@ public class Game1 : Game
     }
 
     /// <summary>
-    /// Parcourt les mondes et epreuves de JeuData pour recuperer la premiere epreuve Course.
+    ///Parcourt les mondes et epreuves de JeuData pour recuperer la premiere epreuve Course
     /// </summary>
     private static JeuData.Course ExtraireCourse(JeuData jeu)
     {
         if (jeu == null || jeu.listeMonde == null)
             return null;
 
-        foreach (JeuData.Monde monde in jeu.listeMonde)
-        {
+        foreach (JeuData.Monde monde in jeu.listeMonde) {
             if (monde == null || monde.listeEpreuve == null)
                 continue;
 
@@ -160,7 +133,7 @@ public class Game1 : Game
     }
 
     /// <summary>
-    /// Initialise la partie : charge XML/jeu.xml via XMLManager.cs et extrait la course.
+    ///initialise la partie  charge XML/jeu.xml via XMLManager.cs et extrait la course
     /// </summary>
     protected override void Initialize()
     {
@@ -178,7 +151,7 @@ public class Game1 : Game
     }
 
     /// <summary>
-    /// Charge une texture via le pipeline Content de MonoGame.
+    ///charge une texture via le pipeline Content de MonoGame
     /// </summary>
     private Texture2D ChargerImage(string nom)
     {
@@ -194,8 +167,7 @@ public class Game1 : Game
     }
 
     /// <summary>
-    /// Charge les textures du jeu, cree la texture 1x1 _pixel, instancie les calques
-    /// Background et lance Recommencer().
+    ///charge les textures du jeu, cree la texture 1x1 _pixel+ instancie les calques Background et lance Recommencer()
     /// </summary>
     protected override void LoadContent()
     {
@@ -223,13 +195,13 @@ public class Game1 : Game
 
         Window.Title = _donneesJeu._Titre;
 
-        // les textures sont chargees : on peut creer le joueur et le niveau
+        //les textures sont chargees donc  on peut creer le joueur et le niveau
         Recommencer();
     }
 
-    /// <summary>
-    /// Reinitialise et remplit les listes d'obstacles et d'offres selon les donnees XML.
-    /// </summary>
+    //<summary>
+    //reinitialise et remplit les listes dobstacles et doffres selon les donnees xml
+    //</summary>
     private void CreerNiveau()
     {
         _obstacles.Clear();
@@ -255,7 +227,7 @@ public class Game1 : Game
                 Texture2D textureObs = estBug ? _bug : _book;
                 Rectangle? sourceObs = estBug ? sourceBug : sourceLivre;
 
-                // Position coin haut-gauche : y = SolY - h pour poser l'obstacle sur le sol.
+                // Position coin haut-gauche: y=SolY - h  => pour poser lobstacle sur le sol
                 float mondeX = 760 + i * 230 + (float)_hasard.NextDouble() * 50f;
                 Obstacle obs = new Obstacle(textureObs, sourceObs, mondeX + 100 - w / 2f, SolY - h, w, h, type);
                 obs.MondeX = mondeX;
@@ -281,26 +253,24 @@ public class Game1 : Game
     }
 
     /// <summary>
-    /// Calcule le niveau de vitesse courant (1, 2 ou 3) en fonction des offres collectees.
+    ///calcule le niveau de vitesse courant (1,2/3) en fonction doffres collectees
     /// </summary>
-    private int Niveau()
-    {
+    private int Niveau() {
         if (_offresCollectees >= _course._SeuilVitesse3) return 3;
         if (_offresCollectees >= _course._SeuilVitesse2) return 2;
         return 1;
     }
 
-    /// <summary>
-    /// Retourne vrai si le bas de la boite de collision du joueur atteint le sol.
-    /// </summary>
+    //<summary>
+    //ret vrai si le bas de la boite de collision du joueur atteint le sol
+    //</summary>
     private bool EstAuSol()
     {
         return _joueur.Bounds.Bottom >= SolY;
     }
 
     /// <summary>
-    /// Met a jour la logique de la frame : touches Escape/R, deplacement du joueur,
-    /// defilement, collisions avec obstacles/offres et conditions de victoire/defaite.
+    ///touches Escape/R, deplacement du joueur defilement, collisions avec obstacles/offres et conditions de victoire/defaite
     /// </summary>
     protected override void Update(GameTime gameTime)
     {
@@ -308,14 +278,12 @@ public class Game1 : Game
         if (clavier.IsKeyDown(Keys.Escape))
             Exit();
 
-        if ((_victoire || _defaite) && clavier.IsKeyDown(Keys.R))
-        {
+        if ((_victoire || _defaite) && clavier.IsKeyDown(Keys.R)) {
             Recommencer();
             return;
         }
 
-        if (_victoire || _defaite)
-        {
+        if (_victoire || _defaite) {
             base.Update(gameTime);
             return;
         }
@@ -338,14 +306,12 @@ public class Game1 : Game
 
         foreach (Obstacle obs in _obstacles)
         {
-            if (!obs.DejaTouche && _joueur.Bounds.Intersects(obs.Bounds))
-            {
+            if (!obs.DejaTouche && _joueur.Bounds.Intersects(obs.Bounds)) {
                 obs.DejaTouche = true;
                 _vies--;
                 _offresCollectees = Math.Max(0, _offresCollectees - 1);
 
-                if (_vies <= 0)
-                {
+                if (_vies <= 0) {
                     _vies = 0;
                     _defaite = true;
                 }
@@ -353,11 +319,9 @@ public class Game1 : Game
             }
         }
 
-        foreach (Offre offre in _offres)
-        {
-            // Une offre collectee passe EstCollectee = true (IsActive = false) et n'est plus testee.
-            if (!offre.EstCollectee && _joueur.Bounds.Intersects(offre.Bounds))
-            {
+        foreach (Offre offre in _offres) {
+            // Une offre collectee passe EstCollectee= true (IsActive = false) et n'est plus testee
+            if (!offre.EstCollectee && _joueur.Bounds.Intersects(offre.Bounds)) {
                 offre.EstCollectee = true;
                 _offresCollectees++;
             }
@@ -382,18 +346,17 @@ public class Game1 : Game
         }
 
         if (_victoire)
-            Window.Title = "VICTOIRE ! Epreuve 1 validee (" + _offresCollectees + " offres) - R pour rejouer";
+            Window.Title = "VICTOIRE | Epreuve 01 validee (" + _offresCollectees + " offres) | R pour rejouer";
         else if (_defaite)
-            Window.Title = (_vies <= 0 ? "GAME OVER - plus de coeurs" : "GAME OVER - il faut au moins " + _course._OffresMin + " offres") + " - R pour recommencer";
+            Window.Title = (_vies <= 0 ? "GAME OVER | plus de coeurs" : "GAME OVER | il faut au moins " + _course._OffresMin + " offres") + " | R pour recommencer";
         else
-            Window.Title = _donneesJeu._Titre + " | Vies : " + _vies + " | Offres : " + _offresCollectees + "/" + _course._Offres.listeOffre.Count + " (min " + _course._OffresMin + ") | V" + Niveau();
+            Window.Title = _donneesJeu._Titre + " | Vies "+ _vies + " | Offres " + _offresCollectees + "/" + _course._Offres.listeOffre.Count + "(" + "min" + _course._OffresMin + ")"+" | V" + Niveau();
 
         base.Update(gameTime);
     }
 
     /// <summary>
-    /// Dessine a l'ecran le ciel, les decors, le drapeau, les offres, les obstacles,
-    /// le joueur, les coeurs, la barre de progression et l'ecran de fin.
+    ///dessine a l'ecran le ciel et les decors et le drapeau et les offres et les obstacles et le joueur et les coeurs et la barre de progression et l'ecran de fin
     /// </summary>
     protected override void Draw(GameTime gameTime)
     {
@@ -413,7 +376,7 @@ public class Game1 : Game
         if (_flag != null && xDrapeau > -100 && xDrapeau < Largeur + 100)
             _spriteBatch.Draw(_flag, new Rectangle((int)xDrapeau, SolY - 130, 65, 130), Color.White);
 
-        // Chaque sprite se dessine via Sprite.Draw (les elements inactifs sont ignores).
+        //chaque sprite se dessine via Sprite.Draw (les elements inactifs sont ignores)
         foreach (Offre offre in _offres)
             offre.Draw(_spriteBatch);
 
@@ -422,8 +385,7 @@ public class Game1 : Game
 
         DessinerChat();
 
-        for (int i = 0; i < _donneesJeu._ViesInitiales; i++)
-        {
+        for (int i = 0; i < _donneesJeu._ViesInitiales; i++) {
             Texture2D coeur = i < _vies ? _heartFull : _heartEmpty;
             if (coeur != null)
                 _spriteBatch.Draw(coeur, new Rectangle(14 + i * 34, 8, 28, 28), Color.White);
@@ -445,7 +407,7 @@ public class Game1 : Game
     }
 
     /// <summary>
-    /// Dessine la bande de sol et repete horizontalement la texture _ground selon _solDecalage.
+    ///dessine la bande de sol et repete horizontalement la texture _ground selon _solDecalage
     /// </summary>
     private void DessinerSol()
     {
@@ -466,7 +428,7 @@ public class Game1 : Game
     }
 
     /// <summary>
-    /// Dessine le personnage du joueur (_catWalk) avec son animation de marche au sol.
+    ///dessine le personnage du joueur (_catWalk) avec son animation de marche au sol
     /// </summary>
     private void DessinerChat()
     {
@@ -476,7 +438,7 @@ public class Game1 : Game
     }
 
     /// <summary>
-    /// Reinitialise toutes les variables d'etat de partie, recree le joueur et regenere le niveau.
+    ///reinitialise toutes les variables d'etat de partie et recree le joueur et regenere le niveau
     /// </summary>
     private void Recommencer()
     {
@@ -491,7 +453,7 @@ public class Game1 : Game
         _victoire = false;
         _defaite = false;
 
-        // Coin haut-gauche de la boite 22 x 34 posee sur SolY (380 - 34 = 346).
+        //coin haut-gauche de la boite 22x34 posee sur SolY (380-34=346)
         _joueur = new Joueur(_catWalk, 100, SolY - 34, 22, 34, SolY);
         CreerNiveau();
     }
