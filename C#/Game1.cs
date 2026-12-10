@@ -96,6 +96,9 @@ public class Game1 : Game
 
     //liste des offres du niveau (chaque Offre porte MondeX,BaseY,EstCollectee).
     private readonly List<Offre> _offres = new();
+    //pour sauvegarder une seule fois a la fin de la partie et garder les IdO ramasser
+    private bool _partieSauvegardee = false;
+    private readonly List<string> _offresIdO = new();
 
     //<summary>
     //Constructeur de Game1 : initialise GraphicsDeviceManager+ la taille de fenetre +le dossier Content et la visibilite du curseur souris
@@ -252,7 +255,7 @@ public class Game1 : Game
             float mondeX = 450 + j * 330 + (float)_hasard.NextDouble() * 40f;
             int baseY = HauteursOffres[j % HauteursOffres.Length];
 
-            Offre offre = new Offre(_envelope, sourceEnveloppe, mondeX + 100 - 46 / 2f, baseY - 16, 46, 32, titre);
+            Offre offre = new Offre(_envelope, sourceEnveloppe, mondeX + 100 - 46 / 2f, baseY - 16, 46, 32, titre, offresXml[j]._IdO);
             offre.MondeX = mondeX;
             offre.BaseY = baseY;
             offre.EstCollectee = false;
@@ -338,6 +341,10 @@ public class Game1 : Game
             if (!offre.EstCollectee && _joueur.Bounds.Intersects(offre.Bounds)) {
                 offre.EstCollectee = true;
                 _offresCollectees++;
+                if (!string.IsNullOrEmpty(offre.IdO))
+                {
+                    _offresIdO.Add(offre.IdO);
+                }
             }
         }
 
@@ -381,12 +388,39 @@ public class Game1 : Game
                            _course._Offres.listeOffre.Count + "(" + "min" + _course._OffresMin + ")" + " | V" +
                            Niveau();
         }
-
+        //on a ajouter ca pour garder les donner dun joueur pandant une partie donc on va sovgarder sont score et nbvies 
+        SauvegarderPartie();
         base.Update(gameTime);
+        
+        
+    }
+
+    private void SauvegarderPartie()
+    {
+        if ((_victoire || _defaite) && !_partieSauvegardee)
+        {
+            _partieSauvegardee = true;
+
+            string cheminJoueur = Path.Combine(AppContext.BaseDirectory, "XML", "joueur.xml");
+            XMLManager<JoueurData> joueurManager = new XMLManager<JoueurData>();
+            JoueurData profil = joueurManager.Load(cheminJoueur);
+
+            string prochainIdP = (profil._Parties.listePartie.Count + 1).ToString("D2");
+            JoueurData.Partie partie = new JoueurData.Partie { _IdP = prochainIdP };
+            partie._Statut = _victoire ? JoueurData.Partie.Statut.TERMINEE : JoueurData.Partie.Statut.ABANDONNEE;
+            partie._Score = _offresCollectees * 100 + (_victoire ? _vies * 50 : 0);
+            partie._Duree = (int)_temps;
+            partie._Progression._EpreuveCourante = _course._IdE;
+            partie._Progression._ViesRestantes = _vies;
+            partie._Progression.listeOffreCollectee = new List<string>(_offresIdO);
+
+            profil._Parties.listePartie.Add(partie);
+            joueurManager.Save(cheminJoueur, profil);
+        }
     }
 
     /// <summary>
-    ///dessine a l'ecran le ciel et les decors et le drapeau et les offres et les obstacles et le joueur et les coeurs et la barre de progression et l'ecran de fin
+    ///dessine a lecran le ciel et les decors et le drapeau et les offres et les obstacles et le joueur et les coeurs et la barre de progression et lecran de fin
     /// </summary>
     protected override void Draw(GameTime gameTime)
     {
@@ -453,7 +487,7 @@ public class Game1 : Game
     }
 
     /// <summary>
-    ///dessine la bande de sol et repete horizontalement la texture _ground selon _solDecalage
+    ///dessine la bande de sol et repete horizontalement la texture ground selon soldecalage
     /// </summary>
     private void DessinerSol()
     {
@@ -479,7 +513,7 @@ public class Game1 : Game
     }
 
     /// <summary>
-    ///dessine le personnage du joueur (_catWalk) avec son animation de marche au sol
+    ///dessine le personnage du joueur catWalk 
     /// </summary>
     private void DessinerChat()
     {
@@ -492,7 +526,7 @@ public class Game1 : Game
     }
 
     /// <summary>
-    ///reinitialise toutes les variables d'etat de partie et recree le joueur et regenere le niveau
+    ///reinitialise toutes les variables detat de partie et recree le joueur et regenere le niveau
     /// </summary>
     private void Recommencer()
     {
@@ -506,6 +540,9 @@ public class Game1 : Game
 
         _victoire = false;
         _defaite = false;
+        // ajouter pour sovgarder les donner du joueur 
+        _partieSauvegardee = false;
+        _offresIdO.Clear();
 
         //coin haut-gauche de la boite 22x34 posee sur SolY (380-34=346)
         _joueur = new Joueur(_catWalk, 100, SolY - 34, 22, 34, SolY);
