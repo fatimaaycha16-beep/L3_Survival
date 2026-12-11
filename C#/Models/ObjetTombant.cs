@@ -15,7 +15,7 @@ namespace L3_Survival.Models
         public bool EstPiege => _Ingredient._EstPiege;
 
         public ObjetTombant(Ingredient ingredient, float x, float y, int taille, float vitesseChute)
-            : base(x, y, taille, taille)
+            : base(null, new Vector2(x, y), taille, taille) // texture null : la scene dessine l'image de l'ingredient
         {
             _Ingredient = ingredient;
 

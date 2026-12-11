@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
@@ -74,14 +74,14 @@ namespace L3_Survival.Scenes
         private KeyboardState _ancienClavier;
         private readonly Random _hasard = new Random();
 
-        // OBJETS DU NIVEAU (position X dans le monde + infos d'affichage)
+        // OBJETS DU NIVEAU : chaque Obstacle porte TypeObstacle, MondeX, Phase, DejaTouche
+        // et chaque Offre porte IdO, MondeX, BaseY, EstCollectee (voir Entites/)
         private readonly List<Obstacle> _obstacles = new();
-        private readonly List<float> _obstaclesMondeX = new();
-        private readonly List<float> _obstaclesPhase = new();
-        private readonly List<bool> _obstaclesTouches = new();
         private readonly List<Offre> _offres = new();
-        private readonly List<float> _offresMondeX = new();
-        private readonly List<int> _offresY = new();
+
+        //pour sauvegarder une seule fois a la fin de la course et garder les IdO ramasses
+        private bool _partieSauvegardee = false;
+        private readonly List<string> _offresIdO = new();
 
         public World1Trial1Scene(Game1 game) : base(game)
         {
@@ -159,9 +159,15 @@ namespace L3_Survival.Scenes
             _victoire = false;
             _defaite = false;
 
+            // ajouter pour sovgarder les donner du joueur : chaque course est une nouvelle partie dans joueur.xml
+            _partieSauvegardee = false;
+            _offresIdO.Clear();
+            Game.NouvellePartie();
+
             // Boite de collision un peu plus etroite que le dessin du chat,
             // pour que les sauts restent faisables avec la gravite de Joueur.
-            _joueur = new Joueur(JoueurX, SolY - 64, 40, 64, SolY);
+            // (texture null : le chat anime est dessine par DessinerChat)
+            _joueur = new Joueur(null, JoueurX, SolY - 64, 40, 64, SolY);
             CreerNiveau();
         }
 
@@ -171,12 +177,12 @@ namespace L3_Survival.Scenes
         private void CreerNiveau()
         {
             _obstacles.Clear();
-            _obstaclesMondeX.Clear();
-            _obstaclesPhase.Clear();
-            _obstaclesTouches.Clear();
             _offres.Clear();
-            _offresMondeX.Clear();
-            _offresY.Clear();
+
+            Rectangle sourceLivre = new Rectangle(99, 328, 839, 431);
+            Rectangle? sourceBug = null;
+            if (_bugTexture != null && _bugTexture.Width > 200)
+                sourceBug = new Rectangle(291, 129, 284, 214);
 
             List<JeuData.Obstacle> obstaclesXml = Game.Course?._Obstacles?.listeObstacle;
 
@@ -184,18 +190,25 @@ namespace L3_Survival.Scenes
 
             for (int i = 0; i < _nbObstacles; i++)
             {
-                bool estBug = i % 2 == 1;
+                JeuData.Obstacle.TypeObstacle type = (i % 2 == 1)
+                    ? JeuData.Obstacle.TypeObstacle.BUG
+                    : JeuData.Obstacle.TypeObstacle.DOSSIER;
                 if (obstaclesXml != null && i < obstaclesXml.Count)
-                    estBug = obstaclesXml[i]._Type == JeuData.Obstacle.TypeObstacle.BUG;
+                    type = obstaclesXml[i]._Type;
+                bool estBug = (type == JeuData.Obstacle.TypeObstacle.BUG);
 
                 int w = estBug ? 51 : 56;
                 int h = estBug ? 42 : 52;
 
-                _obstacles.Add(new Obstacle(0, SolY - h, w, h, estBug ? "bug" : "dossier"));
+                Texture2D textureObs = estBug ? _bugTexture : _dossierTexture;
+                Rectangle? sourceObs = estBug ? sourceBug : sourceLivre;
+
                 float x = 1100 + i * 420 + (float)_hasard.NextDouble() * 75f;
-                _obstaclesMondeX.Add(x);
-                _obstaclesPhase.Add((float)_hasard.NextDouble() * 6f);
-                _obstaclesTouches.Add(false);
+                Obstacle obs = new Obstacle(textureObs, sourceObs, 0, SolY - h, w, h, type);
+                obs.MondeX = x;
+                obs.Phase = (float)_hasard.NextDouble() * 6f;
+                obs.DejaTouche = false;
+                _obstacles.Add(obs);
                 dernierX = Math.Max(dernierX, x);
             }
 
@@ -204,13 +217,20 @@ namespace L3_Survival.Scenes
             for (int i = 0; i < _nbOffres; i++)
             {
                 string titre = "Offre de stage";
-                if (offresXml != null && i < offresXml.Count && !string.IsNullOrWhiteSpace(offresXml[i]._Poste))
-                    titre = offresXml[i]._Poste;
+                string idO = "";
+                if (offresXml != null && i < offresXml.Count)
+                {
+                    if (!string.IsNullOrWhiteSpace(offresXml[i]._Poste))
+                        titre = offresXml[i]._Poste;
+                    idO = offresXml[i]._IdO;
+                }
 
-                _offres.Add(new Offre(0, 0, 60, 38, titre));
                 float x = 700 + i * 495 + (float)_hasard.NextDouble() * 60f;
-                _offresMondeX.Add(x);
-                _offresY.Add(HauteursOffres[i % HauteursOffres.Length]);
+                Offre offre = new Offre(_offreTexture, null, 0, 0, 60, 38, titre, idO);
+                offre.MondeX = x;
+                offre.BaseY = HauteursOffres[i % HauteursOffres.Length];
+                offre.EstCollectee = false;
+                _offres.Add(offre);
                 dernierX = Math.Max(dernierX, x);
             }
 
@@ -233,23 +253,21 @@ namespace L3_Survival.Scenes
         /// </summary>
         private void PlacerObjets(int niveau)
         {
-            for (int i = 0; i < _obstacles.Count; i++)
+            foreach (Obstacle obs in _obstacles)
             {
-                Obstacle obs = _obstacles[i];
-                float x = _obstaclesMondeX[i] - _distance + JoueurX;
+                float x = obs.MondeX - _distance + JoueurX;
 
                 // Les bugs se baladent de gauche a droite.
-                if (obs.TypeObstacle == "bug")
-                    x += MathF.Sin(_temps * (1.8f + 1.2f * niveau) + _obstaclesPhase[i]) * 35f;
+                if (obs.TypeObstacle == JeuData.Obstacle.TypeObstacle.BUG)
+                    x += MathF.Sin(_temps * (1.8f + 1.2f * niveau) + obs.Phase) * 35f;
 
                 obs.Position = new Vector2(x - obs.Width / 2f, SolY - obs.Height);
             }
 
-            for (int i = 0; i < _offres.Count; i++)
+            foreach (Offre offre in _offres)
             {
-                Offre offre = _offres[i];
-                float x = _offresMondeX[i] - _distance + JoueurX;
-                offre.Position = new Vector2(x - offre.Width / 2f, _offresY[i] - offre.Height / 2f);
+                float x = offre.MondeX - _distance + JoueurX;
+                offre.Position = new Vector2(x - offre.Width / 2f, offre.BaseY - offre.Height / 2f);
             }
         }
 
@@ -266,6 +284,12 @@ namespace L3_Survival.Scenes
             // Echap : retour au menu principal.
             if (Appui(clavier, Keys.Escape))
             {
+                // course quittee avant la fin : partie "abandonnee" dans joueur.xml
+                if (!_partieSauvegardee)
+                {
+                    _partieSauvegardee = true;
+                    Game.AbandonnerPartie(Game.Course, _vies, (int)_temps, _offresIdO);
+                }
                 _ancienClavier = clavier;
                 Game.ChangeScene(new MenuScene(Game));
                 return;
@@ -302,14 +326,14 @@ namespace L3_Survival.Scenes
             PlacerObjets(niveau);
 
             // Collisions avec les obstacles : -1 vie et -1 offre.
-            for (int i = 0; i < _obstacles.Count; i++)
+            foreach (Obstacle obs in _obstacles)
             {
-                if (_obstaclesTouches[i] || _invincibilite > 0f)
+                if (obs.DejaTouche || _invincibilite > 0f)
                     continue;
 
-                if (_joueur.Touche(_obstacles[i]))
+                if (_joueur.Touche(obs))
                 {
-                    _obstaclesTouches[i] = true;
+                    obs.DejaTouche = true;
                     _vies--;
                     _invincibilite = DureeInvincibilite;
 
@@ -327,6 +351,8 @@ namespace L3_Survival.Scenes
                     {
                         // Il lui reste des vies : le choc fait perdre une offre.
                         _offresCollectees = Math.Max(0, _offresCollectees - 1);
+                        if (_offresIdO.Count > 0)
+                            _offresIdO.RemoveAt(_offresIdO.Count - 1);
                     }
                     break;
                 }
@@ -335,10 +361,13 @@ namespace L3_Survival.Scenes
             // Ramassage des offres.
             foreach (Offre offre in _offres)
             {
+                //une offre collectee passe EstCollectee a true (IsActive=false) et n'est plus testee
                 if (!offre.EstCollectee && _joueur.Touche(offre))
                 {
                     offre.EstCollectee = true;
                     _offresCollectees++;
+                    if (!string.IsNullOrEmpty(offre.IdO))
+                        _offresIdO.Add(offre.IdO);
                 }
             }
 
@@ -356,6 +385,10 @@ namespace L3_Survival.Scenes
                 _victoire = _offresCollectees >= _offresMin;
                 _defaite = !_victoire;
             }
+
+            // fin de la course (victoire ou defaite) : on sauvegarde une seule fois dans joueur.xml
+            if (_victoire || _defaite)
+                SauvegarderCourse();
 
             // Epreuve reussie : on passe a l'ecran de felicitations.
             if (_victoire)
@@ -383,31 +416,13 @@ namespace L3_Survival.Scenes
             if (xDrapeau > -100 && xDrapeau < LargeurEcran + 100)
                 _spriteBatch.Draw(_drapeau, new Rectangle((int)xDrapeau, SolY - 190, 95, 190), Color.White);
 
-            // Offres
+            //chaque sprite se dessine via Sprite.Draw (les offres collectees sont inactives donc ignorees,
+            //les obstacles touches sont plus transparents)
             foreach (Offre offre in _offres)
-            {
-                if (!offre.EstCollectee)
-                    _spriteBatch.Draw(_offreTexture, offre.Bounds, Color.White);
-            }
+                offre.Draw(_spriteBatch);
 
-            // Obstacles (plus transparents une fois touches)
-            for (int i = 0; i < _obstacles.Count; i++)
-            {
-                Obstacle obs = _obstacles[i];
-                Color couleur = _obstaclesTouches[i] ? Color.White * 0.45f : Color.White;
-
-                if (obs.TypeObstacle == "bug")
-                {
-                    Rectangle r = obs.Bounds;
-                    r.Y += ((int)(_temps * 8) % 2 == 0) ? 0 : -3; // petit sautillement
-                    Rectangle? source = _bugTexture.Width > 200 ? new Rectangle(291, 129, 284, 214) : null;
-                    _spriteBatch.Draw(_bugTexture, r, source, couleur);
-                }
-                else
-                {
-                    _spriteBatch.Draw(_dossierTexture, obs.Bounds, new Rectangle(99, 328, 839, 431), couleur);
-                }
-            }
+            foreach (Obstacle obs in _obstacles)
+                obs.Draw(_spriteBatch);
 
             DessinerChat();
             DessinerInterface();
@@ -505,6 +520,25 @@ namespace L3_Survival.Scenes
                 _spriteBatch.DrawString(_font, aide,
                     new Vector2(cadre.Center.X - tailleAide.X / 2, cadre.Y + 105), Color.White);
             }
+        }
+
+        /// <summary>
+        /// Sauvegarde le resultat de la course dans joueur.xml (une seule fois par course).
+        /// Meme calcul du score que dans la version de la course du depot.
+        /// </summary>
+        private void SauvegarderCourse()
+        {
+            if (_partieSauvegardee)
+                return;
+            _partieSauvegardee = true;
+
+            int score = _offresCollectees * 100 + (_victoire ? _vies * 50 : 0);
+            JoueurData.Partie.Statut statut = _victoire
+                ? JoueurData.Partie.Statut.ENCOURS   // la partie continue avec l'epreuve 2
+                : JoueurData.Partie.Statut.TERMINEE; // game over (R relance une nouvelle partie)
+
+            Game.SauvegarderEpreuve(Game.Course, _victoire, _vies, _viesInitiales - _vies,
+                (int)_temps, score, statut, _offresIdO);
         }
 
         public override void Dispose()

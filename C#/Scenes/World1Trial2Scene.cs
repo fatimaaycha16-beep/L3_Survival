@@ -59,6 +59,10 @@ namespace L3_Survival.Scenes
         private float _tempsMessage;
         private const float DUREE_MESSAGE = 2.5f;
 
+        // duree de l'epreuve (secondes) et sauvegarde unique du resultat dans joueur.xml
+        private float _temps;
+        private bool _resultatSauvegarde = false;
+
         public World1Trial2Scene(Game1 game) : base(game)
         {
         }
@@ -140,6 +144,12 @@ namespace L3_Survival.Scenes
 
             if (clavier.IsKeyDown(Keys.Escape))
             {
+                // epreuve quittee avant la fin : partie "abandonnee" dans joueur.xml
+                if (_epreuve != null && !_resultatSauvegarde)
+                {
+                    _resultatSauvegarde = true;
+                    Game.AbandonnerPartie(Game.AtelierCV, _epreuve._Vies, (int)_temps);
+                }
                 Game.ChangeScene(new MenuScene(Game));
                 return;
             }
@@ -153,6 +163,10 @@ namespace L3_Survival.Scenes
                 AllerEpreuve3();
                 return;
             }
+
+            // Fin de l'epreuve : on sauvegarde le resultat une seule fois dans joueur.xml
+            if (_epreuve.EstGagnee || _epreuve.EstPerdue)
+                SauvegarderResultat();
 
             // Fin de l'epreuve : on attend que le joueur choisisse la suite
             if (_epreuve.EstGagnee)
@@ -169,6 +183,7 @@ namespace L3_Survival.Scenes
             }
 
             float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
+            _temps += dt;
             if (_tempsMessage > 0)
                 _tempsMessage -= dt;
 
@@ -252,6 +267,26 @@ namespace L3_Survival.Scenes
                 "ÉPREUVE 2 RÉUSSIE !",
                 "Ton CV est prêt. Place à l'entretien final !",
                 new World1Trial3Scene(Game)));
+        }
+
+        /// <summary>
+        /// Enregistre le resultat de l'atelier CV dans joueur.xml (via Game1.SauvegarderEpreuve).
+        /// Score : 100 points par CV servi, + 50 par vie restante si l'epreuve est reussie.
+        /// </summary>
+        private void SauvegarderResultat()
+        {
+            if (_resultatSauvegarde)
+                return;
+            _resultatSauvegarde = true;
+
+            bool reussie = _epreuve.EstGagnee;
+            int score = _epreuve._CVServis * 100 + (reussie ? _epreuve._Vies * 50 : 0);
+            JoueurData.Partie.Statut statut = reussie
+                ? JoueurData.Partie.Statut.ENCOURS    // la partie continue avec l'entretien
+                : JoueurData.Partie.Statut.TERMINEE;  // plus de vies (R relance l'epreuve)
+
+            Game.SauvegarderEpreuve(Game.AtelierCV, reussie, _epreuve._Vies, _viesMax - _epreuve._Vies,
+                (int)_temps, score, statut);
         }
 
         private void AfficherMessage(String texte, Color couleur)

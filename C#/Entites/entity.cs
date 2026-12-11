@@ -1,40 +1,47 @@
-using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 
-namespace L3_Survival
+namespace L3_Survival;
+
+/// <summary>
+///classe de base pour les objets mobiles qui heritent de Sprite
+/// </summary>
+public class Entity : Sprite
 {
     /// <summary>
-    /// Un objet du jeu qui bouge : il herite de Sprite (position, taille, dessin)
-    /// et ajoute une vitesse, un deplacement et la detection de collision.
+    ///vitesse de deplacement en pixels par seconde
     /// </summary>
-    public class Entity : Sprite
+    public Vector2 Vitesse;
+
+    ///<summary>
+    ///initialise une entite a partir de sa texture et sa position et ses dimensions
+    ///</summary>
+    public Entity(Texture2D texture, Vector2 position, int width, int height)
+        : base(texture, position, width, height)
     {
-        // Vitesse en pixels par seconde.
-        public Vector2 Vitesse;
+        Vitesse = Vector2.Zero;
+    }
 
-        public Entity(float x, float y, int width, int height)
-            : base(x, y, width, height)
+    /// <summary>
+    /// retourne vrai si cette entite touche l'autre (les rectangles Bounds se chevauchent)
+    /// (utilise par les scenes des epreuves pour les collisions)
+    /// </summary>
+    public bool Touche(Entity autre)
+    {
+        return Bounds.Intersects(autre.Bounds);
+    }
+
+    /// <summary>
+    /// met a jour la position de l'entite si elle est active
+    /// </summary>
+    public override void Update(GameTime gameTime)
+    {
+        if (!IsActive)
         {
-            Vitesse = Vector2.Zero;
+            return;
         }
 
-        /// <summary>
-        /// Retourne true si cette entite touche l'autre (les rectangles se chevauchent).
-        /// </summary>
-        public bool Touche(Entity autre)
-        {
-            return Bounds.Intersects(autre.Bounds);
-        }
-
-        /// <summary>
-        /// Deplace l'entite selon sa vitesse.
-        /// Les classes filles peuvent redefinir cette methode (override).
-        /// </summary>
-        public virtual void Update(GameTime gameTime)
-        {
-            float deltaTime =
-                (float)gameTime.ElapsedGameTime.TotalSeconds;
-
-            Position += Vitesse * deltaTime;
-        }
+        float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
+        Position += Vitesse * dt;
     }
 }

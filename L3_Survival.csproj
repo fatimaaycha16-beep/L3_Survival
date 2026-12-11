@@ -6,28 +6,28 @@
         <PublishReadyToRun>false</PublishReadyToRun>
         <TieredCompilation>false</TieredCompilation>
     </PropertyGroup>
-    <PropertyGroup>
-       
-    </PropertyGroup>
+
     <ItemGroup>
-        <None Remove="Icon.ico"/>
-        <None Remove="Icon.bmp"/>
         <None Update="level.xml">
-          <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+            <CopyToOutputDirectory>Always</CopyToOutputDirectory>
         </None>
-        <!-- copie jeu.xml et jeu.xsd a cote du .exe (le jeu les lit dans bin/.../XML) -->
-        <None Update="XML\**\*.xml">
-          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        <None Update="XML\**\*">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
-        <None Update="XSD\**\*.xsd">
-          <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        <None Update="XSD\**\*">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        </None>
+        <None Update="XSLT\**\*">
+            <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
         </None>
     </ItemGroup>
+
     <ItemGroup>
-        <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.*"/>
-        <PackageReference Include="MonoGame.Content.Builder.Task" Version="3.8.*"/>
+        <MonoGameContentReference Include="Content\Content.mgcb" />
     </ItemGroup>
+
     <ItemGroup>
-      <Folder Include="Doc\" />
+        <PackageReference Include="MonoGame.Framework.DesktopGL" Version="3.8.6.1" />
+        <PackageReference Include="MonoGame.Content.Builder.Task" Version="3.8.6.1" />
     </ItemGroup>
 </Project>

@@ -1,56 +1,74 @@
-using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 
-namespace L3_Survival
+namespace L3_Survival;
+
+/// <summary>
+/// Classe abstraite de base pour tout objet graphique affiché à l'écran.
+/// </summary>
+public abstract class Sprite
 {
+    protected Texture2D _texture;
+
     /// <summary>
-    /// Classe abstraite tout en haut de la hierarchie des objets du jeu.
-    /// Un Sprite est un rectangle a l'ecran (position + taille)
-    /// qui peut avoir une texture et sait se dessiner.
-    ///
-    /// Hierarchie : Sprite -> Entity -> Joueur, Obstacle, Offre, ObjetTombant
+    /// Position du coin supérieur gauche du sprite.
     /// </summary>
-    public abstract class Sprite
+    public Vector2 Position;
+
+    /// <summary>
+    /// Largeur en pixels.
+    /// </summary>
+    public int Width { get; set; }
+
+    /// <summary>
+    /// Hauteur en pixels.
+    /// </summary>
+    public int Height { get; set; }
+
+    /// <summary>
+    /// Teinte de rendu (Color.White = image normale).
+    /// </summary>
+    public Color _Color { get; set; } = Color.White;
+
+    /// <summary>
+    /// Rectangle source optionnel pour les planches de sprites (null = image complète).
+    /// </summary>
+    public Rectangle? _Source { get; set; }
+
+    /// <summary>
+    /// Indique si le sprite est actif (mis à jour et dessiné).
+    /// </summary>
+    public bool IsActive { get; set; } = true;
+
+    /// <summary>
+    /// Rectangle de collision / dessin du sprite.
+    /// </summary>
+    public Rectangle Bounds => new Rectangle((int)Position.X, (int)Position.Y, Width, Height);
+
+    /// <summary>
+    /// Initialise un sprite avec sa texture, sa position et ses dimensions.
+    /// </summary>
+    protected Sprite(Texture2D texture, Vector2 position, int width, int height)
     {
-        // Position du coin haut-gauche a l'ecran.
-        public Vector2 Position;
+        _texture = texture;
+        Position = position;
+        Width = width;
+        Height = height;
+    }
 
-        // Taille du rectangle en pixels.
-        public int Width;
-        public int Height;
+    /// <summary>
+    /// Met à jour la logique du sprite.
+    /// </summary>
+    public virtual void Update(GameTime gameTime) { }
 
-        // Texture a dessiner (peut rester null : la scene dessine alors elle-meme l'objet).
-        public Texture2D Texture { get; set; }
+    /// <summary>
+    /// Dessine le sprite s'il est actif et possède une texture.
+    /// </summary>
+    public virtual void Draw(SpriteBatch spriteBatch)
+    {
+        if (!IsActive || _texture == null || spriteBatch == null)
+            return;
 
-        // Couleur appliquee a la texture (blanc = couleurs d'origine).
-        public Color Couleur { get; set; } = Color.White;
-
-        /// <summary>
-        /// Rectangle occupe a l'ecran, utilise pour le dessin et les collisions.
-        /// </summary>
-        public Rectangle Bounds =>
-            new Rectangle(
-                (int)Position.X,
-                (int)Position.Y,
-                Width,
-                Height
-            );
-
-        protected Sprite(float x, float y, int width, int height)
-        {
-            Position = new Vector2(x, y);
-            Width = width;
-            Height = height;
-        }
-
-        /// <summary>
-        /// Dessine la texture dans le rectangle Bounds.
-        /// Les classes filles peuvent redefinir cette methode (override).
-        /// </summary>
-        public virtual void Draw(SpriteBatch spriteBatch)
-        {
-            if (Texture != null)
-                spriteBatch.Draw(Texture, Bounds, Couleur);
-        }
+        spriteBatch.Draw(_texture, Bounds, _Source, _Color);
     }
 }

@@ -56,6 +56,10 @@ namespace L3_Survival.Scenes
 
         private KeyboardState _ancienClavier;
 
+        // duree de l'epreuve (secondes) et sauvegarde unique du resultat dans joueur.xml
+        private float _temps;
+        private bool _resultatSauvegarde = false;
+
         // feux d'artifice de l'ecran du portail
         private FeuxArtifice _feux = new FeuxArtifice();
         private float _chronoFeux;
@@ -126,6 +130,12 @@ namespace L3_Survival.Scenes
 
             if (clavier.IsKeyDown(Keys.Escape))
             {
+                // entretien quitte avant la fin : partie "abandonnee" dans joueur.xml
+                if (_epreuve != null && !_resultatSauvegarde)
+                {
+                    _resultatSauvegarde = true;
+                    Game.AbandonnerPartie(Game.Entretien, _epreuve._Vies, (int)_temps);
+                }
                 Game.ChangeScene(new MenuScene(Game));
                 return;
             }
@@ -199,6 +209,7 @@ namespace L3_Survival.Scenes
             if (clavier.IsKeyDown(Keys.Right) || clavier.IsKeyDown(Keys.D))
                 direction = 1;
 
+            _temps += dt;
             _epreuve.DeplacerJoueur(direction, dt);
             if (direction != 0)
             {
@@ -228,6 +239,28 @@ namespace L3_Survival.Scenes
                 _phase = PhaseEntretien.CONVENTION;
             else if (_epreuve.EstPerdue)
                 _phase = PhaseEntretien.GAME_OVER;
+
+            // fin de l'entretien : on sauvegarde le resultat une seule fois dans joueur.xml
+            if (_epreuve.EstGagnee || _epreuve.EstPerdue)
+                SauvegarderResultat();
+        }
+
+        /// <summary>
+        /// Enregistre le resultat de l'entretien dans joueur.xml (via Game1.SauvegarderEpreuve).
+        /// Score : 50 points par point de jauge du recruteur, + 50 par vie restante si l'entretien est reussi.
+        /// Entretien reussi = fin du monde 1, la partie est terminee.
+        /// </summary>
+        private void SauvegarderResultat()
+        {
+            if (_resultatSauvegarde)
+                return;
+            _resultatSauvegarde = true;
+
+            bool reussie = _epreuve.EstGagnee;
+            int score = _epreuve._Recruteur._Jauge * 50 + (reussie ? _epreuve._Vies * 50 : 0);
+
+            Game.SauvegarderEpreuve(Game.Entretien, reussie, _epreuve._Vies, _viesMax - _epreuve._Vies,
+                (int)_temps, score, JoueurData.Partie.Statut.TERMINEE);
         }
 
         private void AfficherMessage(String texte, Color couleur)

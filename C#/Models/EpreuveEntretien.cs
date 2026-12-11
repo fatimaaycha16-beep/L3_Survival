@@ -68,7 +68,8 @@ namespace L3_Survival.Models
             }
 
             // le joueur : une boite de 90 x 60 posee sur le sol, au milieu de l'ecran
-            _Joueur = new Entity(LARGEUR / 2 - 45, SOL_Y - 60, 90, 60);
+            // (texture null : la scene dessine elle-meme le chat)
+            _Joueur = new Entity(null, new Vector2(LARGEUR / 2 - 45, SOL_Y - 60), 90, 60);
         }
 
         /// <summary>

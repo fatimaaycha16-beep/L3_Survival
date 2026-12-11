@@ -1,116 +1,162 @@
 ﻿# L3 Survival
 
-**L3 Survival** est un jeu de course et d'évitement en 2D (style *endless runner* / *side-scroller*) développé en **C#** avec le framework **MonoGame** (`.NET 9.0`) dans le cadre du parcours L3 MIAGE.
+Jeu vidéo 2D en **C# / MonoGame**, réalisé dans le cadre du projet jeu vidéo de Licence 3 MIAGE.
 
----
+> Vous incarnez un chat étudiant en L3 qui doit survivre à son année et décrocher son stage : courir après les offres, préparer un CV sans se laisser piéger par la procrastination, puis convaincre le recruteur en entretien. Une fois la convention de stage obtenue, un portail s'ouvre vers le monde des examens.
 
-## 1. Présentation du jeu
+## Sommaire
 
-### Concept et objectifs
-Le joueur incarne un étudiant de L3 qui doit courir à travers un environnement universitaire en défilement continu :
-* **Éviter les obstacles** (dossiers administratifs, bugs, etc.) qui arrivent face à lui. Chaque collision fait perdre une vie.
-* **Collecter des offres** (enveloppes représentant des offres de stage ou d'alternance) pour augmenter son score et accélérer le rythme de la course.
-* **Survivre** tant qu'il lui reste des vies (initialisées depuis le fichier de configuration XML `jeu.xml`).
+- [Le jeu](#le-jeu)
+- [Commandes](#commandes)
+- [Installation et lancement](#installation-et-lancement)
+- [Structure du projet](#structure-du-projet)
+- [Données XML et XSD](#données-xml-et-xsd)
+- [Architecture du code](#architecture-du-code)
+- [Documentation](#documentation)
+- [État d'avancement](#état-davancement)
+- [Équipe](#équipe)
 
-### Commandes (Contrôles)
+## Le jeu
+
+Le joueur commence avec **3 vies**, qu'il garde d'une épreuve à l'autre. Toutes les règles (vies, offres, seuils, temps, vitesses) sont lues dans `XML/jeu.xml` : on peut modifier l'équilibre du jeu sans recompiler.
+
+### Monde 1 « Bayou » : décrocher son stage
+
+| Épreuve | Principe | Victoire | Défaite |
+|---|---|---|---|
+| **1. La course** | Le décor défile, le chat saute par-dessus les dossiers et les bugs et ramasse les offres de stage. La vitesse augmente à 3 puis à 6 offres. Un choc coûte 1 vie et 1 offre. | Arriver au drapeau avec au moins 3 offres | Plus de vies avec trop peu d'offres |
+| **2. L'atelier CV** | Le recruteur demande un poste qui exige 3 compétences. Le joueur pose les bonnes compétences sur la planche, puis prépare et sert le CV en moins de 7 s, en évitant les pièges (Procrastination, Bug périmé, Sommeil 12 h, Malbouffe). | 3 CV servis | Plus de vies |
+| **3. L'entretien** | Des compétences et des pièges tombent. Le chat les attrape pour remplir la jauge du recruteur (0 à 10), dont l'humeur passe d'énervé à neutre puis conquis. | Jauge pleine : convention de stage et portail | Plus de vies |
+
+### Monde 2 « Campus » : les examens *(prévu)*
+
+Une épreuve d'examen dans une salle où il faut trouver un objet et répondre à un énoncé. La structure est déjà décrite dans `jeu.xml` et `jeu.xsd`.
+
+## Commandes
+
 | Touche | Action |
-| :--- | :--- |
-| **Flèche Gauche** ou **Q** | Déplacer le joueur vers la gauche |
-| **Flèche Droite** ou **D** | Déplacer le joueur vers la droite |
-| **Espace** ou **Flèche Haut** | Sauter par-dessus les obstacles |
-| **Échap (`Esc`)** | Quitter le jeu |
+|---|---|
+| `Espace` ou `↑` | Sauter (course) |
+| `←` `→` ou `Q` `D` | Se déplacer (entretien) |
+| Clic gauche | Boutons du menu, ingrédients et boutons de l'atelier CV |
+| `Entrée` | Valider, passer à l'écran suivant |
+| `R` | Rejouer l'épreuve après une défaite |
+| `Échap` | Retour au menu |
 
----
+## Installation et lancement
 
-## 2. Structure du projet
+### Prérequis
 
-```text
-L3_Survival/
-├── C#/
-│   ├── Program.cs         # Point d'entrée de l'application et capture des erreurs
-│   ├── Game1.cs           # Boucle principale du jeu (MonoGame)
-│   ├── Background.cs      # Gestion des décors en parallaxe
-│   ├── entity.cs          # Classe mère des entités interactives
-│   ├── joueur.cs          # Logique du personnage joueur (déplacements, saut, gravité)
-│   ├── obstacle.cs        # Gestion des obstacles à éviter
-│   └── offre.cs           # Gestion des offres (enveloppes) à collecter
-├── Content/
-│   ├── Content.mgcb       # Pipeline de compilation des ressources MonoGame
-│   ├── sky1.png           # Arrière-plan : ciel
-│   ├── building.png       # Plan intermédiaire : bâtiments universitaires
-│   ├── ground.png         # Premier plan : sol
-│   ├── Obstacle (2).png   # Sprite des obstacles (pile de dossiers)
-│   └── envelope.png       # Sprite des offres à ramasser
-└── XML/
-    └── jeu.xml            # Données de configuration du jeu (titre, vies, monde, épreuve)
-```
+- [.NET SDK 9](https://dotnet.microsoft.com/download)
+- Les modèles MonoGame : `dotnet new install MonoGame.Templates.CSharp`
+- Recommandé : JetBrains Rider
 
----
+Les paquets `MonoGame.Framework.DesktopGL` et `MonoGame.Content.Builder.Task` (version 3.8) sont restaurés automatiquement par NuGet.
 
-## 3. Description détaillée des classes
+### Lancer le jeu
 
-Toutes les classes du projet appartiennent à l'espace de noms `namespace L3_Survival`.
+Avec Rider : ouvrir `L3_Survival.csproj`, puis cliquer sur **Run**.
 
-### `Program.cs`
-* **Rôle :** Point d'entrée principal (`Main`) de l'application.
-* **Fonctionnement :** Instancie et lance la boucle principale `Game1`. Encapsule l'exécution dans un bloc `try / catch` qui enregistre automatiquement toute exception critique dans un fichier `erreur.txt` à la racine du projet afin de faciliter le débogage.
+En ligne de commande :
 
-### `Game1.cs`
-* **Rôle :** Cœur du moteur de jeu (hérite de `Microsoft.Xna.Framework.Game`).
-* **Fonctionnement :**
-    * **`Initialize()` :** Initialise le `Joueur` à sa position de départ sur le sol (`SolY = 400`) ainsi que les listes d'`Obstacle` et d'`Offre`.
-    * **`LoadContent()` :**
-        * Lit le fichier `XML/jeu.xml` (via `XmlDocument` et `XmlNamespaceManager`) pour récupérer le titre du jeu, le nombre de vies initiales, le nom du monde et le nom de l'épreuve, puis met à jour le titre de la fenêtre.
-        * Charge les textures compilées (`.xnb`) depuis le `ContentManager` (`sky1`, `building`, `ground`, `Obstacle (2)`, `envelope`).
-        * Instancie les trois couches de décor en parallaxe (`fondSky`, `fondBuilding`, `fondGround`).
-    * **`Update(GameTime)` :** Met à jour les arrière-plans, les déplacements du joueur, le défilement des obstacles et des offres, ainsi que les collisions (perte de vie lors d'un impact avec un obstacle, gain de points et accélération lors de la collecte d'une enveloppe).
-    * **`Draw(GameTime)` :** Affiche successivement les calques de décor, les offres non collectées, les obstacles et le joueur à l'écran via `SpriteBatch`.
-
-### `Background.cs`
-* **Rôle :** Gère un calque d'arrière-plan défilant en boucle infinie (effet de parallaxe).
-* **Fonctionnement :**
-    * Duplique horizontalement une même texture (`_posX1` et `_posX2`) pour assurer une transition continue sans coupure visuelle.
-    * Applique une vitesse propre à chaque plan (`vitesseBase` lente pour le ciel, moyenne pour les bâtiments, rapide pour le sol) modulée par un `multiplicateurVitesse` qui augmente au fil de la partie.
-
-### `Entity.cs` (`entity.cs`)
-* **Rôle :** Classe de base représentant toute entité physique placée dans le monde du jeu.
-* **Fonctionnement :**
-    * Stocke la `Position` (`Vector2`), la `Vitesse` (`Vector2`), les dimensions (`Width`, `Height`) et calcule automatiquement la boîte de collision (`Bounds` de type `Rectangle`).
-    * Fournit la méthode `Touche(Entity autre)` basée sur `Rectangle.Intersects` pour détecter les collisions.
-    * Intègre un compteur de collisions (`NbCollisions`, limité par `MaxCollisions = 3`) et une propriété `EstArrete` pour figer l'entité après trop d'impacts.
-
-### `Joueur.cs` (`joueur.cs`)
-* **Rôle :** Représente le personnage contrôlé par l'utilisateur.
-* **Fonctionnement :**
-    * Gère les déplacements horizontaux (`_vitesseX`) via le clavier (`Q`/`D` ou flèches directionnelles).
-    * Gère la physique verticale : impulsion de saut (`_forceSaut`) uniquement lorsque le personnage est au sol (`_estAuSol`), application continue de la gravité (`_gravite`) et détection de l'atterrissage sur `SolY`.
-
-### `Obstacle.cs` (`obstacle.cs`)
-* **Rôle :** Représente un obstacle que le joueur doit esquiver (hérite de `Entity`).
-* **Fonctionnement :**
-    * Possède un attribut `TypeObstacle` (ex. `"dossier"`, `"bug"`) correspondant aux définitions du schéma XML.
-    * Sa méthode `Update(GameTime, float vitesseX)` le fait défiler de droite à gauche proportionnellement au temps écoulé (`ElapsedGameTime`) et à la vitesse de la course.
-
-### `Offre.cs` (`offre.cs`)
-* **Rôle :** Représente un objet bonus (enveloppe) à collecter par le joueur (hérite de `Entity`).
-* **Fonctionnement :**
-    * Contient le libellé de l'offre (`TitreOffre`) et un indicateur d'état (`EstCollectee`).
-    * Défile vers la gauche tant qu'elle n'a pas été ramassée par le joueur ; une fois collectée, elle disparaît de l'affichage jusqu'à sa réapparition.
-
----
-
-## 4. Compilation et exécution
-
-### Gestion des ressources (Content Pipeline)
-MonoGame nécessite que les images `.png` placées dans `Content/` soient référencées et compilées dans `Content/Content.mgcb` (via **MGCB Editor**) afin de générer les fichiers `.xnb` utilisés par `Content.Load<Texture2D>(...)`.
-
-### Commandes terminal
-À la racine du projet (`L3_Survival/`) :
-
-```powershell
-# Compiler le projet
-dotnet build
-
-# Lancer le jeu
+```bash
+git clone [URL du dépôt]
+cd L3_Survival
 dotnet run
 ```
+
+Les fichiers `XML/jeu.xml` et `XSD/jeu.xsd` sont copiés automatiquement à côté de l'exécutable à la compilation.
+
+### Modifier les ressources
+
+Les images et la police sont déclarées dans `Content/Content.mgcb`. Pour en ajouter :
+
+```bash
+dotnet tool install -g dotnet-mgcb-editor   # si l'éditeur n'est pas installé
+dotnet mgcb-editor Content/Content.mgcb
+```
+
+## Structure du projet
+
+```
+L3_Survival/
+├── C#/
+│   ├── Program.cs, Game1.cs        démarrage et boucle de jeu
+│   ├── XmlManager.cs               lecture / écriture XML générique (XmlSerializer)
+│   ├── JeuData.cs, JoueurData.cs   image C# des fichiers XML (sérialisation)
+│   ├── JeuXMLReader.cs             lecture séquentielle de jeu.xml (XmlReader)
+│   ├── JoueurDOM.cs                manipulation de joueur.xml (DOM + XPath)
+│   ├── XMLUtils.cs                 validation XSD et transformation XSLT
+│   ├── Background.cs               décors en parallaxe
+│   ├── Core/                       SceneManager
+│   ├── Scenes/                     menu, épreuves, transitions
+│   ├── Entites/                    Sprite, Entity, Joueur, Obstacle, Offre
+│   ├── Models/                     règles des épreuves 2 et 3 (sans affichage)
+│   └── Graphics/                   animation, feux d'artifice
+├── Content/                        images, police, Content.mgcb
+├── XML/jeu.xml, joueur.xml         données du jeu et profil / historique du joueur
+├── XSD/jeu.xsd, joueur.xsd         schémas de validation
+├── XSLT/                           joueur.xsl, historique.xsl, hiscores.xsl
+├── HTML/                           exports générés par les XSLT (créé au premier enregistrement)
+├── UML/                            diagrammes PlantUML
+└── Doc/                            documentation et diagrammes UML
+```
+
+## Données XML et XSD
+
+`XML/jeu.xml` contient le titre, les vies de départ, les mondes et leurs épreuves (offres, compétences exigées, obstacles, compétences de l'atelier, réglages du recruteur). Il est validé par `XSD/jeu.xsd`, qui utilise :
+
+- l'héritage de types : `Epreuve` est abstrait, et `Course`, `AtelierCV`, `Entretien` et `EpreuveExamen` l'étendent (choix par `xsi:type`) ;
+- des types simples avec restrictions (vies de 0 à 3, identifiants sur 2 chiffres, énumérations) ;
+- des contraintes `key` / `keyref` / `unique` (une offre ne peut exiger qu'une compétence qui existe).
+
+En C#, `XMLManager<T>` lit et écrit les objets avec `XmlSerializer`. `JeuData` et `JoueurData` reproduisent la structure des XML avec les attributs `[XmlRoot]`, `[XmlElement]`, `[XmlAttribute]`, `[XmlEnum]`, `[XmlInclude]` et `[XmlType]` (pour les sous-types choisis par `xsi:type`).
+
+### Sauvegarde du joueur et XSLT
+
+`XML/joueur.xml` (validé par `XSD/joueur.xsd`) garde le profil du joueur et l'historique de ses parties. À la fin de chaque épreuve, la scène appelle `Game1.SauvegarderEpreuve` : la partie en cours est relue puis réécrite avec `XMLManager<JoueurData>` (un `<resultat>` par épreuve, score, durée, vies restantes, offres ramassées). Quitter une épreuve avec `Échap` enregistre la partie comme `abandonnee`.
+
+Après chaque sauvegarde, `XslCompiledTransform` génère dans `HTML/` :
+
+- `joueur.html` à partir de `XSLT/joueur.xsl` ;
+- `historique.xml` à partir de `XSLT/historique.xsl` ;
+- `hiscores.html` à partir de `historique.xml` et `XSLT/hiscores.xsl`.
+
+Le mode test (`dotnet run -- test`) valide les XML avec leurs XSD, fait un aller-retour `XmlSerializer`, lit `jeu.xml` avec `XmlReader`, interroge `joueur.xml` en XPath et lance les trois XSLT.
+
+## Architecture du code
+
+- **Scènes** : chaque écran hérite de la classe abstraite `Scene` (`Initialize`, `Update`, `Draw`, `Dispose`). Le `SceneManager` garde la scène active et la remplace avec `ChangeScene`.
+- **Entités** : `Sprite` → `Entity` → `Joueur`, `Obstacle`, `Offre`, `ObjetTombant`. `Entity` gère la vitesse, le déplacement et les collisions (`Touche`).
+- **Séparation logique / affichage** : les règles des épreuves 2 et 3 sont dans `Models` (`EpreuveAtelierCV`, `EpreuveEntretien`, `Recruteur`…). Elles se testent dans la console (`TestConsole`), et les scènes ne font que les afficher.
+
+## Documentation
+
+Le dossier `Doc/` contient :
+
+- `Cahier_des_charges_L3_Survival.docx` : fiche signalétique et cahier des charges ;
+- `Classes_L3_Survival.pdf` : documentation de chaque classe ;
+- `Diagramme_classes_L3_Survival.pdf` : diagramme de classes UML ;
+- `Schema_classes_A3.png` : schéma d'ensemble du code.
+
+## État d'avancement
+
+- [x] Menu principal
+- [x] Lecture de `jeu.xml` validé par `jeu.xsd`
+- [x] Monde 1 : course, atelier CV, entretien, enchaînement des écrans
+- [x] Sauvegarde des parties (`joueur.xml`)
+- [ ] Monde 2 : les examens
+- [x] Score par épreuve enregistré dans `joueur.xml`
+- [x] Transformations XSLT (`joueur.html`, `historique.xml`, `hiscores.html`)
+- [ ] Retrait des raccourcis de test (`F2`)
+
+## Équipe
+
+| Membre | Rôle |
+|---|---|
+| [Prénom NOM] | Chef(fe) d'équipe |
+| [Prénom NOM] | [à compléter] |
+| [Prénom NOM] | [à compléter] |
+| [Prénom NOM] | [à compléter] |
+
+Projet réalisé en Licence 3 MIAGE, Université Grenoble Alpes.
