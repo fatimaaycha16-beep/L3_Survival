@@ -30,15 +30,14 @@ public class JoueurDOM {
     public String GetNSURI() {
         return root.NamespaceURI;
     }
-
-    //
+    
     public uint GetNbParties() {
         XmlElement rootElt = (XmlElement) root;
         XmlNodeList partiesNL = rootElt.GetElementsByTagName("partie");
         return (uint)partiesNL.Count;
     }
 
-    // statuts distincts des parties (enCours, terminee...)
+    //statuts des parties differents(enCours,terminee etc)
     public HashSet<String> GetStatuts() {
         HashSet<String> statuts = new HashSet<string>();
         XmlElement rootElt = (XmlElement) root;
@@ -56,8 +55,7 @@ public class JoueurDOM {
         return root.SelectNodes(expression, nsmgr);
     }
 
-    // le nouvel identifiant est le+ grand idP connu+1
-    // for what ?? 
+    //le xsd impose un idP unique sur 2 chiffres,le nouvel identifiant est le+ grand idP connu+1
     private String ProchainIdP() {
         int max = 0;
         foreach (XmlNode idp in GetXPath("//jr:partie/@idP", "jr", root.NamespaceURI)) {
@@ -70,16 +68,15 @@ public class JoueurDOM {
         return (max + 1).ToString("00");
     }
 
-    // crée <nom>texte</nom> dans le namespace du document
-    //ya trois en param mais deux dans limplemen
+    //fonction pour factoriser le code de makepartie,crée <nom>texte</nom> dans le namespace du document
     private XmlElement MakeElement(String nom, string texte) {
         XmlElement elt = doc.CreateElement(root.Prefix, nom, root.NamespaceURI);
         elt.InnerText = texte;
         return elt;
     }
 
-    // les enfants sont ajoutés dans l'ordre du sequence du xsd
-    private XmlElement MakePartie(int score, int duree) {
+    //crée une partie, ses attributs et ses enfants,les donnees en bas sont ajoutés dans l'ordre de sequence du xsd(avec appendChild)
+    private XmlElement MakePartie(int score, int duree, String epreuve, int vies) {
         XmlElement partieElt = doc.CreateElement(root.Prefix, "partie", root.NamespaceURI);
         partieElt.SetAttribute("idP", ProchainIdP());
         partieElt.SetAttribute("statut", "terminee");
@@ -88,20 +85,23 @@ public class JoueurDOM {
         partieElt.AppendChild(MakeElement("duree", duree.ToString()));
 
         XmlElement progression = doc.CreateElement(root.Prefix, "progression", root.NamespaceURI);
-        progression.AppendChild(MakeElement("epreuveCourante", "01"));
-        progression.AppendChild(MakeElement("viesRestantes", "3"));
+        progression.AppendChild(MakeElement("epreuveCourante", epreuve));
+        progression.AppendChild(MakeElement("viesRestantes", vies.ToString()));
         progression.AppendChild(MakeElement("indicesObtenus", "0"));
         partieElt.AppendChild(progression);
         return partieElt;
     }
 
-    public void AddPartie(String location, int score, int duree) {
-        var partie = MakePartie(score, duree);
+    //on cherche la balise 'parties' et on y ajoute la nouvelle partie
+    public void AddPartie(String location, int score, int duree, String epreuve, int vies) {
+        var partie = MakePartie(score, duree, epreuve, vies);
         XmlElement rootElt = (XmlElement) root;
+        //pas mis le root.prefix avec location psq l'xml nas pas de prefix
         var jrlocation = rootElt.GetElementsByTagName(location).Item(0);
         jrlocation?.AppendChild(partie);
     }
-
+    
+    // ajout de save pour sauvegarder la modif dans un fichier pas seulement dans la memoire
     public void Save(String filename) {
         doc.Save(filename);
     }

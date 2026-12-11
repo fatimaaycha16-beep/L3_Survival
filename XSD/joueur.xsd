@@ -3,6 +3,7 @@
         xmlns:jr="http://www.univ-grenoble-alpes.fr/l3miage/joueur"
         targetNamespace="http://www.univ-grenoble-alpes.fr/l3miage/joueur"
         elementFormDefault="qualified">
+
     <!-- balise du document 2 : joueur -->
     <element name="joueur" type="jr:Joueur">
         <unique name="unicitePartie">
@@ -97,4 +98,4 @@
         </restriction>
     </simpleType>
 
-</schema> 
+</schema>

@@ -5,7 +5,8 @@ using System.Xml;
 namespace L3_Survival;
 
 public static class JeuXMLReader {
-
+    //lit le fichier xml de façon séquentielle avec xmlReader et affiche sa structure
+    //methode faite dans cabinet adaptee avec jeu 
     static public void AnalyseGlobale(string filename) {
         XmlReader reader = XmlReader.Create(filename);
         Console.WriteLine("Entrée dans le document");

@@ -4,9 +4,9 @@ using Microsoft.Xna.Framework.Input;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Xml.Xsl; //pour les fichier xslt  cest pour transformer les xml avec les feuilles xslt
 
 namespace L3_Survival;
-
 /// <summary>
 /// Classe principale du jeu L3_Survival: rchestre la boucle MonoGame et recupere les regles depuis jeu.xml via XMLManager.cs et affiche le jeu
 /// </summary>
@@ -19,7 +19,7 @@ public class Game1 : Game
     private SpriteBatch _spriteBatch;
     
     private Texture2D _pixel;
-    //represente le personnage joueur (position,saut,Bounds)
+    //represente le personnage joueur avce ca position,saut et Bounds
     private Joueur _joueur;
 
     // contient les donnees globales du jeu lues dans jeu.xml (_Titre,_ViesInitiales,listeMonde).
@@ -93,7 +93,6 @@ public class Game1 : Game
 
     //liste des obstacles du niveau cad chaque Obstacle porte TypeObstacle,MondeX,Phase,DejaTouche
     private readonly List<Obstacle> _obstacles = new();
-
     //liste des offres du niveau on a pour chaque Offre porte MondeX,BaseY,EstCollectee
     private readonly List<Offre> _offres = new();
     //pour sauvegarder une seule fois a la fin de la partie et garder les IdO ramasser
@@ -112,7 +111,6 @@ public class Game1 : Game
         Content.RootDirectory = "Content";
         IsMouseVisible = true;
     }
-
     /// <summary>
     ///Parcourt les mondes et epreuves de JeuData pour recuperer la premiere epreuve Course
     /// </summary>
@@ -132,16 +130,15 @@ public class Game1 : Game
                 }
             }
         }
-
         return null;
     }
-
     /// <summary>
     ///initialise la partie  charge XML et jeu.xml via XMLManager.cs et extrait la course
     /// </summary>
     protected override void Initialize()
     {
-        string cheminXml = Path.Combine(AppContext.BaseDirectory, "XML", "jeu.xml");
+        
+        string cheminXml = Path.Combine(ObtenirDossierProjet(), "XML", "jeu.xml");
         if (!File.Exists(cheminXml))
             throw new FileNotFoundException("jeu.xml introuvable", cheminXml);
 
@@ -152,10 +149,8 @@ public class Game1 : Game
         {
             throw new InvalidDataException("jeu.xml ne contient pas d'epreuve Course avec des offres");
         }
-
         base.Initialize();
     }
-
     /// <summary>
     ///charge une texture via le pipeline Content de MonoGame
     /// </summary>
@@ -171,7 +166,6 @@ public class Game1 : Game
             return null;
         }
     }
-
     /// <summary>
     ///charge les textures du jeu et cree la texture 1x1 _pixel+ instancie les calques Background et lance Recommencer
     /// </summary>
@@ -180,7 +174,6 @@ public class Game1 : Game
         _spriteBatch = new SpriteBatch(GraphicsDevice);
         _pixel = new Texture2D(GraphicsDevice, 1, 1);
         _pixel.SetData(new[] { Color.White });
-
         _sky = ChargerImage("sky1");
         _book = ChargerImage("Obstacle (2)");
         _bug = ChargerImage("bug");
@@ -190,7 +183,6 @@ public class Game1 : Game
         _heartEmpty = ChargerImage("icon_heart_empty");
         _catWalk = ChargerImage("cat_walk_side");
         _ground = ChargerImage("ground1");
-
         Texture2D batiments = ChargerImage("building_strip");
         Texture2D arbres = ChargerImage("tree_strip");
 
@@ -198,18 +190,15 @@ public class Game1 : Game
         {
             _fondBatiments = new Background(batiments, SolY - batiments.Height, 0.25f, Largeur);
         }
-
         if (arbres != null)
         {
             _fondArbres = new Background(arbres, SolY - arbres.Height * EchelleArbres, 0.5f, Largeur, EchelleArbres);
         }
-
         Window.Title = _donneesJeu._Titre;
 
         //les textures sont chargees donc  on peut creer le joueur et le niveau
         Recommencer();
     }
-
     //<summary>
     //reinitialise et remplit les listes dobstacles et doffres selon les donnees xml
     //</summary>
@@ -247,7 +236,6 @@ public class Game1 : Game
                 _obstacles.Add(obs);
             }
         }
-
         List<JeuData.Offre> offresXml = _course._Offres.listeOffre;
         for (int j = 0; j < offresXml.Count; j++)
         {
@@ -262,7 +250,6 @@ public class Game1 : Game
             _offres.Add(offre);
         }
     }
-
     /// <summary>
     ///calcule le niveau de vitesse courant 1,2et3 en fonction doffres collectees
     /// </summary>
@@ -271,7 +258,6 @@ public class Game1 : Game
         if (_offresCollectees >= _course._SeuilVitesse2) return 2;
         return 1;
     }
-
     //<summary>
     //ret vrai si le bas de la boite de collision du joueur atteint le sol
     //</summary>
@@ -279,7 +265,6 @@ public class Game1 : Game
     {
         return _joueur.Bounds.Bottom >= SolY;
     }
-
     /// <summary>
     ///touches Escape R deplacement du joueur defilement collisions avec obstacles et des offres et conditions de victoire et defaite
     /// </summary>
@@ -291,37 +276,29 @@ public class Game1 : Game
             SauvegarderPartie(true);
             Exit();
         }
-
         if ((_victoire || _defaite) && clavier.IsKeyDown(Keys.R)) {
             Recommencer();
             return;
         }
-
         if (_victoire || _defaite) {
             base.Update(gameTime);
             return;
         }
-
         float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
         _temps += dt;
-
         int niveau = Niveau();
         _vitesse = VitessesNiveau[niveau];
-
         _joueur.Update(gameTime);
-
         _distance += _vitesse * dt;
 
         foreach (Obstacle obs in _obstacles)
         {
             obs.Update(gameTime, _distance, _temps, niveau);
         }
-
         foreach (Offre offre in _offres)
         {
             offre.Update(gameTime, _distance);
         }
-
         foreach (Obstacle obs in _obstacles)
         {
             if (!obs.DejaTouche && _joueur.Bounds.Intersects(obs.Bounds)) {
@@ -350,34 +327,28 @@ public class Game1 : Game
                 }
             }
         }
-
         if (_fondBatiments != null)
         {
             _fondBatiments.Update(gameTime, _vitesse / 60f);
         }
-
         if (_fondArbres != null)
         {
             _fondArbres.Update(gameTime, _vitesse / 60f);
         }
-
         _solDecalage += _vitesse * dt;
         if (_solDecalage >= 150f)
         {
             _solDecalage -= 150f;
         }
-
         if (EstAuSol())
         {
             _tempsMarche += dt;
         }
-
         if (!_defaite && _distance >= DistanceFin)
         {
             _victoire = _offresCollectees >= _course._OffresMin;
             _defaite = !_victoire;
         }
-
         if (_victoire)
         {
             Window.Title = "VICTOIRE | Epreuve 01 validee (" + _offresCollectees + " offres) | R pour rejouer";
@@ -397,48 +368,87 @@ public class Game1 : Game
     }
     private void SauvegarderPartie(bool abandon = false)
     {
-        if ((_victoire || _defaite) && !_partieSauvegardee)
-        {
-            _partieSauvegardee = true;
+        if (!_victoire && !_defaite && !abandon)
+            return;
 
-            string cheminJoueur = Path.Combine(AppContext.BaseDirectory, "XML", "joueur.xml");
+        if (_partieSauvegardee)
+            return;
+
+        _partieSauvegardee = true;
+
+        try
+        {
+            string dossierProjet = ObtenirDossierProjet();
+            string cheminJoueur = Path.Combine(dossierProjet, "XML", "joueur.xml");
+
             XMLManager<JoueurData> joueurManager = new XMLManager<JoueurData>();
-            // la pour le profile on va tester si on a pas un joueur  depuit xml on cree un par defaut pour que le code ne plante pas 
-            JoueurData profil;
-            if (File.Exists(cheminJoueur))
-            {
-                profil = joueurManager.Load(cheminJoueur);
-            }
-            else
-            {
-                profil = new JoueurData { _IdJ = "01", _Pseudo = "Joueur" };
-            }
-            
+            JoueurData profil = File.Exists(cheminJoueur)
+                ? joueurManager.Load(cheminJoueur)
+                : new JoueurData { _IdJ = "01", _Pseudo = "Joueur" };
+
             string prochainIdP = (profil._Parties.listePartie.Count + 1).ToString("D2");
-            JoueurData.Partie partie = new JoueurData.Partie { _IdP = prochainIdP };
-            
-            partie._Statut = abandon?
-                JoueurData.Partie.Statut.ABANDONNEE :
-                JoueurData.Partie.Statut.TERMINEE;
-            partie._Score = _offresCollectees * 100 + (_victoire ? _vies * 50 : 0);
-            partie._Duree = (int)_temps;
+            JoueurData.Partie partie = new JoueurData.Partie
+            {
+                _IdP = prochainIdP,
+                _Statut = abandon ? JoueurData.Partie.Statut.ABANDONNEE : JoueurData.Partie.Statut.TERMINEE,
+                _Score = _offresCollectees * 100 + (_victoire ? _vies * 50 : 0),
+                _Duree = (int)_temps
+            };
+
             partie._Progression._EpreuveCourante = _course._IdE;
             partie._Progression._ViesRestantes = _vies;
             partie._Progression.listeOffreCollectee = new List<string>(_offresIdO);
-            //on enregistre le resultat de la prtie deja jouer
+
             if (_victoire || _defaite)
             {
-                JoueurData.Resultat resultat = new JoueurData.Resultat();
-                resultat._Epreuve = _course._IdE;
-                resultat._Reussie = _victoire;
-                resultat._ViesPerdues = _donneesJeu._ViesInitiales - _vies;
-                resultat._Erreurs = _donneesJeu._ViesInitiales - _vies;
-                resultat._Duree = (int)_temps;
+                JoueurData.Resultat resultat = new JoueurData.Resultat
+                {
+                    _Epreuve = _course._IdE,
+                    _Reussie = _victoire,
+                    _ViesPerdues = _donneesJeu._ViesInitiales - _vies,
+                    _Erreurs = _donneesJeu._ViesInitiales - _vies,
+                    _Duree = (int)_temps
+                };
                 partie.listeResultat.Add(resultat);
             }
+
             profil._Parties.listePartie.Add(partie);
             joueurManager.Save(cheminJoueur, profil);
+
+            GenererExportsXslt(dossierProjet, cheminJoueur);
         }
+        catch (Exception ex)
+        {
+            Console.WriteLine("[erreur de sauvegarde] " + ex.Message);
+        }
+    }
+    //execute les 3 transformations XSLT demandees dans un dossier HTML a cote du code
+    private static void GenererExportsXslt(string dossierProjet, string cheminJoueur)
+    {
+        string dossierHtml = Path.Combine(dossierProjet, "HTML");
+        Directory.CreateDirectory(dossierHtml);
+
+        string xslJoueur = Path.Combine(dossierProjet, "XSLT", "joueur.xsl");
+        string xslHistorique = Path.Combine(dossierProjet, "XSLT", "historique.xsl");
+        string xslHiscores = Path.Combine(dossierProjet, "XSLT", "hiscores.xsl");
+
+        string htmlJoueur = Path.Combine(dossierHtml, "joueur.html");
+        string historiqueXml = Path.Combine(dossierHtml, "historique.xml");
+        string htmlHiscores = Path.Combine(dossierHtml, "hiscores.html");
+
+        TransformerXslt(cheminJoueur, xslJoueur, htmlJoueur);
+        TransformerXslt(cheminJoueur, xslHistorique, historiqueXml);
+        TransformerXslt(historiqueXml, xslHiscores, htmlHiscores);
+    }
+    //methode utilitaire pour charger une feuille .xsl et transformer un fichier XML
+    private static void TransformerXslt(string cheminEntree, string cheminXsl, string cheminSortie)
+    {
+        if (!File.Exists(cheminEntree) || !File.Exists(cheminXsl))
+            return;
+
+        XslCompiledTransform transform = new XslCompiledTransform();
+        transform.Load(cheminXsl);
+        transform.Transform(cheminEntree, cheminSortie);
     }
     /// <summary>
     ///dessine a lecran le ciel et les decors et le drapeau et les offres et les obstacles et le joueur et les coeurs et la barre de progression et lecran de fin
@@ -553,5 +563,17 @@ public class Game1 : Game
         //coin haut-gauche de la boite 22x34 posee sur SolY (380-34=346)
         _joueur = new Joueur(_catWalk, 100, SolY - 34, 22, 34, SolY);
         CreerNiveau();
+    }
+    // on a ajouter cette methpde pour que les classe de xml cree por les fichier de xslt serons sovgarder 
+    private static string ObtenirDossierProjet()
+    {
+        string dir = AppContext.BaseDirectory;
+        for (int i = 0; i < 4; i++)
+        {
+            DirectoryInfo parent = Directory.GetParent(dir);
+            if (parent == null) break;
+            dir = parent.FullName;
+        }
+        return dir;
     }
 }
