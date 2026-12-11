@@ -21,7 +21,7 @@
             
             <body>
                 
-                <h1>Transformation du joueur </h1>
+                <h1>Donné du joueur </h1>
                 <h2>Joueur <xsl:value-of select="//jr:pseudo/text()"/></h2>
                 <p>Nombre de parties jouées : <xsl:value-of select="count(//jr:partie)"/></p>
                 

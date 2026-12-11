@@ -38,7 +38,7 @@
         </epreuve>
 
         <!-- Course -->
-        <epreuve xsi:type="j:Course" idE="01">
+        <epreuve xsi:type="j:Course" idE="02">
             
             <nomE>Course</nomE>
             <ordre>2</ordre>

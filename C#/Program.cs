@@ -25,13 +25,30 @@ class Program
             File.WriteAllText("erreur.txt", ex.ToString());
         }
     }
+    //pour metre les fichier vers la racine du projet 
+    static string ObtenirDossierProjet()
+    {
+        string dir = AppContext.BaseDirectory;
+        for (int i = 0; i < 4; i++)
+        {
+            DirectoryInfo parent = Directory.GetParent(dir);
+            if (parent == null) break;
+            dir = parent.FullName;
+        }
+        return dir;
+    }
     static async Task LancerTestsXml()
     {
-        string baseDir = AppContext.BaseDirectory;
-        string jeuXml = Path.Combine(baseDir, "XML", "jeu.xml");
-        string jeuXsd = Path.Combine(baseDir, "XSD", "jeu.xsd");
-        string joueurXml = Path.Combine(baseDir, "XML", "joueur.xml");
-        string joueurXsd = Path.Combine(baseDir, "XSD", "joueur.xsd");
+        //pour recuperer la racine du projet 
+        string dossierProjet = ObtenirDossierProjet();
+        // cest pour lire les fichier dentree xml et xsd
+        string jeuXml = Path.Combine(dossierProjet, "XML", "jeu.xml");
+        string jeuXsd = Path.Combine(dossierProjet, "XSD", "jeu.xsd");
+        string joueurXml = Path.Combine(dossierProjet, "XML", "joueur.xml");
+        string joueurXsd = Path.Combine(dossierProjet, "XSD", "joueur.xsd");
+        //on stock dans les fichier que on acree dans la racine 
+        string dossierResultats = Path.Combine(dossierProjet, "Resultats_Tests");
+        string dossierHtml = Path.Combine(dossierProjet, "HTML");
 
         string nsJeu = "http://www.univ-grenoble-alpes.fr/l3miage/jeu";
         string nsJoueur = "http://www.univ-grenoble-alpes.fr/l3miage/joueur";
@@ -43,21 +60,21 @@ class Program
         if (File.Exists(joueurXml) && File.Exists(joueurXsd))
             ValiderXml(nsJoueur, joueurXsd, joueurXml);
 
-        //Sérialisation avec XMLManager
+        //Sérialisation avec XMLManager mettre les resultat dans le dossier resultat_testes 
         if (File.Exists(jeuXml))
         {
             XMLManager<JeuData> jeuManager = new XMLManager<JeuData>();
             JeuData jeu = jeuManager.Load(jeuXml);
             Console.WriteLine(jeu);
-            jeuManager.Save(Path.Combine(baseDir, "XML", "jeu_copie.xml"), jeu);
+            jeuManager.Save(Path.Combine(dossierResultats, "test_jeu_copie.xml"), jeu);
         }
         if (File.Exists(joueurXml))
         {
             XMLManager<JoueurData> joueurManager = new XMLManager<JoueurData>();
             JoueurData joueur = joueurManager.Load(joueurXml);
-            joueurManager.Save(Path.Combine(baseDir, "XML", "joueur_copie.xml"), joueur);
+            joueurManager.Save(Path.Combine(dossierResultats, "test_joueur_copie.xml"), joueur);
         }
-        //lecture avec XmlReader
+        //lecture avec XmlReader parcous pour afficher les ido
         if (File.Exists(jeuXml))
         {
             using XmlReader reader = XmlReader.Create(jeuXml);
@@ -71,13 +88,15 @@ class Program
                 }
             }
         }
-        //dom + XPath
+        //dom + XPath chrger joueur.xml et afficher les scores trouver apartir de xpath
         if (File.Exists(joueurXml))
         {
             XmlDocument doc = new XmlDocument();
             doc.Load(joueurXml);
+
             XmlNamespaceManager nsmgr = new XmlNamespaceManager(doc.NameTable);
             nsmgr.AddNamespace("jr", nsJoueur);
+
             XmlNodeList scores = doc.SelectNodes("//jr:score", nsmgr);
             if (scores != null)
             {
@@ -86,15 +105,12 @@ class Program
             }
         }
         //Transformations xslt
-        string dossierHtml = Path.Combine(baseDir, "HTML");
-        Directory.CreateDirectory(dossierHtml);
-
-        string xslJoueur = Path.Combine(baseDir, "XSLT", "joueur.xsl");
-        string xslHistorique = Path.Combine(baseDir, "XSLT", "historique.xsl");
-        string xslHiscores = Path.Combine(baseDir, "XSLT", "hiscores.xsl");
-
+        string xslJoueur = Path.Combine(dossierProjet, "XSLT", "joueur.xsl");
+        string xslHistorique = Path.Combine(dossierProjet, "XSLT", "historique.xsl");
+        string xslHiscores = Path.Combine(dossierProjet, "XSLT", "hiscores.xsl");
+        //placer les fichier html dans leur dossier et les xml dans celui de resultat_test
         string htmlJoueur = Path.Combine(dossierHtml, "joueur.html");
-        string xmlHistorique = Path.Combine(dossierHtml, "historique.xml");
+        string xmlHistorique = Path.Combine(dossierResultats, "historique.xml");
         string htmlHiscores = Path.Combine(dossierHtml, "hiscores.html");
 
         if (File.Exists(joueurXml) && File.Exists(xslJoueur))

@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<jeu xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns="http://www.univ-grenoble-alpes.fr/l3miage/jeu">
+  <titre>L3_Survival</titre>
+  <viesInitiales>3</viesInitiales>
+  <monde numero="1">
+    <nomM>Bayou</nomM>
+    <epreuve xsi:type="AtelierCV" idE="01">
+      <nomE>Atelier</nomE>
+      <ordre>1</ordre>
+      <intro>Preparation</intro>
+    </epreuve>
+    <epreuve xsi:type="Course" idE="02">
+      <nomE>Course</nomE>
+      <ordre>2</ordre>
+      <intro>Vitesse</intro>
+      <offresMin>3</offresMin>
+      <seuilVitesse2>3</seuilVitesse2>
+      <seuilVitesse3>6</seuilVitesse3>
+      <offres>
+        <offre idO="10">
+          <poste>Dev</poste>
+          <exigence competence="01" />
+          <exigence competence="02" />
+          <exigence competence="03" />
+        </offre>
+        <offre idO="11">
+          <poste>Dev</poste>
+          <exigence competence="01" />
+          <exigence competence="02" />
+          <exigence competence="03" />
+        </offre>
+        <offre idO="12">
+          <poste>Dev</poste>
+          <exigence competence="01" />
+          <exigence competence="02" />
+          <exigence competence="03" />
+        </offre>
+        <offre idO="13">
+          <poste>Dev</poste>
+          <exigence competence="01" />
+          <exigence competence="02" />
+          <exigence competence="03" />
+        </offre>
+        <offre idO="14">
+          <poste>Dev</poste>
+          <exigence competence="01" />
+          <exigence competence="02" />
+          <exigence competence="03" />
+        </offre>
+        <offre idO="15">
+          <poste>Dev</poste>
+          <exigence competence="01" />
+          <exigence competence="02" />
+          <exigence competence="03" />
+        </offre>
+        <offre idO="16">
+          <poste>Dev</poste>
+          <exigence competence="01" />
+          <exigence competence="02" />
+          <exigence competence="03" />
+        </offre>
+        <offre idO="17">
+          <poste>Dev</poste>
+          <exigence competence="01" />
+          <exigence competence="02" />
+          <exigence competence="03" />
+        </offre>
+        <offre idO="18">
+          <poste>Dev</poste>
+          <exigence competence="01" />
+          <exigence competence="02" />
+          <exigence competence="03" />
+        </offre>
+      </offres>
+      <obstacles>
+        <obstacle type="dossier" />
+        <obstacle type="bug" />
+      </obstacles>
+    </epreuve>
+  </monde>
+  <monde xsi:type="MondeExamens" numero="2">
+    <nomM>Campus</nomM>
+    <epreuve xsi:type="EpreuveExamen" idE="03">
+      <nomE>Examen</nomE>
+      <ordre>3</ordre>
+      <intro>Test</intro>
+    </epreuve>
+  </monde>
+</jeu>
