@@ -1,27 +1,46 @@
-﻿<joueur xmlns = "http://www.univ-grenoble-alpes.fr/l3miage/joueur"
-        xmlns:xsi = "http://www.w3.org/2001/XMLSchema-instance"
-        xsi:schemaLocation = "http://www.univ-grenoble-alpes.fr/l3miage/joueur ../xsd/joueur.xsd"
-        idJ="01">
-    <pseudo>Hero01</pseudo>
-    <parties>
-        <partie idP="01" statut="enCours">
-            <date>2026-06-06T12:00:00</date>
-            <score>100</score>
-            <duree>30</duree>
-            <progression>
-                <epreuveCourante>01</epreuveCourante>
-                <viesRestantes>3</viesRestantes>
-                <offreCollectee>01</offreCollectee>
-                <offreCollectee>02</offreCollectee>
-                <indicesObtenus>1</indicesObtenus>
-                <codeSecret>123</codeSecret>
-            </progression>
-            <resultat epreuve="01">
-                <reussie>true</reussie>
-                <viesPerdues>0</viesPerdues>
-                <erreurs>0</erreurs>
-                <duree>10</duree>
-            </resultat>
-        </partie>
-    </parties>
+<?xml version="1.0" encoding="utf-8"?>
+<joueur xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" idJ="01" xmlns="http://www.univ-grenoble-alpes.fr/l3miage/joueur">
+  <pseudo>Hero01</pseudo>
+  <parties>
+    <partie idP="01" statut="enCours">
+      <date>2026-06-06T12:00:00</date>
+      <score>100</score>
+      <duree>30</duree>
+      <progression>
+        <epreuveCourante>01</epreuveCourante>
+        <viesRestantes>3</viesRestantes>
+        <offreCollectee>01</offreCollectee>
+        <offreCollectee>02</offreCollectee>
+        <indicesObtenus>1</indicesObtenus>
+        <codeSecret>123</codeSecret>
+      </progression>
+      <resultat epreuve="01">
+        <reussie>true</reussie>
+        <viesPerdues>0</viesPerdues>
+        <erreurs>0</erreurs>
+        <duree>10</duree>
+      </resultat>
+    </partie>
+    <partie idP="02" statut="abandonnee">
+      <date>2026-12-11T22:05:40.3981635+01:00</date>
+      <score>500</score>
+      <duree>26</duree>
+      <progression>
+        <epreuveCourante>01</epreuveCourante>
+        <viesRestantes>3</viesRestantes>
+        <offreCollectee>10</offreCollectee>
+        <offreCollectee>11</offreCollectee>
+        <offreCollectee>14</offreCollectee>
+        <offreCollectee>17</offreCollectee>
+        <offreCollectee>18</offreCollectee>
+        <indicesObtenus>0</indicesObtenus>
+      </progression>
+      <resultat epreuve="02">
+        <reussie>true</reussie>
+        <viesPerdues>3</viesPerdues>
+        <erreurs>3</erreurs>
+        <duree>23</duree>
+      </resultat>
+    </partie>
+  </parties>
 </joueur>
