@@ -1,30 +1,20 @@
 ﻿<?xml version="1.0" encoding="UTF-8"?>
-<xsl:stylesheet
-        xmlns:xsl="http://www.w3.org/1999/XSL/Transform" version="1.0">
+<xsl:stylesheet version="1.0" 
+                xmlns:xsl="http://www.w3.org/1999/XSL/Transform" >
 
     <xsl:output method="html"/>
 
-    <!-- Le template principal
-    - contient tous les éléments du fichier html (entête, body ...)
-    - définit le style de la table (bordures blanches et cellules bleu-vert) dans le header
-    - affiche un titre "Hi-Scores"
-    - crée une table avec en première ligne (tr) l'entête contenant 4 cellules (th)
-      ("Rang", "Joueur", "Date", "Score")
-    - applique les templates sur le champ sélectionné partie en triant les parties
-      par score décroissant
-    -->
+    <!--ce template contient tous les elements du fichier html et definit le style de la table dans le header et affiche un titre Hi-Scores
+    et cree une table avec en premiere ligne (tr) lentete contenant 4 cellules (th) (Rang,Joueur,date,score)et applique les templates
+     sur le champ selectionner partie en triant les parties par score decroissant-->
+    
     <xsl:template match="/">
         <html>
             <head>
                 <title>hiscores.xsl</title>
                 <style>
-                    table, th, td {
-                    border: 1px solid white;
-                    border-collapse: collapse;
-                    }
-                    th, td {
-                    background-color: #96D4D4;
-                    }
+                    table, th, td { border: 1px solid white; border-collapse: collapse; }
+                    th, td { background-color: #96D4D4; }
                 </style>
             </head>
             <body>
@@ -36,21 +26,14 @@
                         <th>Date</th>
                         <th>Score</th>
                     </tr>
-                    <xsl:apply-templates select="//partie">
-                        <xsl:sort select="score" data-type="number" order="descending"/>
-                    </xsl:apply-templates>
+                    <xsl:apply-templates select="//partie"><xsl:sort select="score" data-type="number" order="descending"/></xsl:apply-templates>
                 </table>
             </body>
         </html>
     </xsl:template>
 
-    <!-- Ce template s'applique sur les éléments partie (issus de recapitulatif.xml)
-    Il crée une ligne de table html (tr) dans laquelle il crée 4 cellules (td)
-    - le rang (position() donne la place après le tri par score fait juste au-dessus)
-    - le nom du joueur
-    - la date de la partie
-    - le score obtenu
-    -->
+    <!--ce template s'applique sur les elements partie Il cree une ligne de table html (tr) dans laquelle il cree 4 cellules 
+    le rang (position() donne la place apres le tri par score fait juste au-dessus) le nom du joueur /la date de la partie/ le score obtenu-->
     <xsl:template match="partie">
         <tr>
             <td><xsl:value-of select="position()"/></td>

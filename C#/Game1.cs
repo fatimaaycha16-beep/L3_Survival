@@ -8,14 +8,14 @@ using System.IO;
 namespace L3_Survival;
 
 /// <summary>
-/// Classe principale du jeu L3_Survival=> rchestre la boucle MonoGame et recupere les regles depuis jeu.xml via XMLManager.cs et affiche le jeu
+/// Classe principale du jeu L3_Survival: rchestre la boucle MonoGame et recupere les regles depuis jeu.xml via XMLManager.cs et affiche le jeu
 /// </summary>
 public class Game1 : Game
 {
     // les methodes fournit par monogame on les a utiliser depuis game ils gere la fenetre (taille,plein ecran) et le peripherique graphique
     private readonly GraphicsDeviceManager _graphics;
 
-    //permet de dessiner les textures/sprites par lot dans Draw()
+    //permet de dessiner les textures et sprites par lot dans Draw()
     private SpriteBatch _spriteBatch;
     
     private Texture2D _pixel;
@@ -40,10 +40,10 @@ public class Game1 : Game
 
     //texture du drapeau marquant la fin de la course (DistanceFin)
     private Texture2D _flag;
-    //coeur plein (vie restante)
+    //coeur plein cest la vie restante
     private Texture2D _heartFull;
 
-    //coeur vide (vie perdue)
+    //coeur vide cest la vie perdue
     private Texture2D _heartEmpty;
 
     //le chat et cets le joueur
@@ -52,7 +52,7 @@ public class Game1 : Game
     //defilement leng pour les batimants
     private Background _fondBatiments;
 
-    //calque parallaxe des arbres (defilement intermediaire)
+    //calque parallaxe des arbres  et cest defilement intermediaire
     private Background _fondArbres;
 
     //texture du sol defilant au premier plan
@@ -76,7 +76,7 @@ public class Game1 : Game
     //Hauteurs Y possibles pour placer les enveloppes/offres
     private static readonly int[] HauteursOffres = { 310, 275, 245 };
 
-    //regles lues depuis jeu.xml via XMLManager (les valeurs par defaut sont definies dans JeuData et Course)
+    //regles lues depuis jeu.xml via XMLManager et donc cvd les valeurs par defaut sont definies dans JeuData et Course
     
     private int _vies;
     private int _offresCollectees;
@@ -91,17 +91,17 @@ public class Game1 : Game
     //generateur pseudo-aleatoire pour les positions et phases
     private readonly Random _hasard = new Random();
 
-    //liste des obstacles du niveau (chaque Obstacle porte TypeObstacle,MondeX,Phase,DejaTouche).
+    //liste des obstacles du niveau cad chaque Obstacle porte TypeObstacle,MondeX,Phase,DejaTouche
     private readonly List<Obstacle> _obstacles = new();
 
-    //liste des offres du niveau (chaque Offre porte MondeX,BaseY,EstCollectee).
+    //liste des offres du niveau on a pour chaque Offre porte MondeX,BaseY,EstCollectee
     private readonly List<Offre> _offres = new();
     //pour sauvegarder une seule fois a la fin de la partie et garder les IdO ramasser
     private bool _partieSauvegardee = false;
     private readonly List<string> _offresIdO = new();
 
     //<summary>
-    //Constructeur de Game1 : initialise GraphicsDeviceManager+ la taille de fenetre +le dossier Content et la visibilite du curseur souris
+    //Constructeur de Game1 cad initialise GraphicsDeviceManager+ la taille de fenetre +le dossier Content et la visibilite du curseur souris
     //</summary>
     public Game1()
     {
@@ -137,7 +137,7 @@ public class Game1 : Game
     }
 
     /// <summary>
-    ///initialise la partie  charge XML/jeu.xml via XMLManager.cs et extrait la course
+    ///initialise la partie  charge XML et jeu.xml via XMLManager.cs et extrait la course
     /// </summary>
     protected override void Initialize()
     {
@@ -173,7 +173,7 @@ public class Game1 : Game
     }
 
     /// <summary>
-    ///charge les textures du jeu, cree la texture 1x1 _pixel+ instancie les calques Background et lance Recommencer()
+    ///charge les textures du jeu et cree la texture 1x1 _pixel+ instancie les calques Background et lance Recommencer
     /// </summary>
     protected override void LoadContent()
     {
@@ -238,7 +238,7 @@ public class Game1 : Game
                 Texture2D textureObs = estBug ? _bug : _book;
                 Rectangle? sourceObs = estBug ? sourceBug : sourceLivre;
 
-                // Position coin haut-gauche: y=SolY - h  => pour poser lobstacle sur le sol
+                // Position coin haut-gauche on a y=SolY-h cest pour poser lobstacle sur le sol
                 float mondeX = 760 + i * 230 + (float)_hasard.NextDouble() * 50f;
                 Obstacle obs = new Obstacle(textureObs, sourceObs, mondeX + 100 - w / 2f, SolY - h, w, h, type);
                 obs.MondeX = mondeX;
@@ -264,7 +264,7 @@ public class Game1 : Game
     }
 
     /// <summary>
-    ///calcule le niveau de vitesse courant (1,2/3) en fonction doffres collectees
+    ///calcule le niveau de vitesse courant 1,2et3 en fonction doffres collectees
     /// </summary>
     private int Niveau() {
         if (_offresCollectees >= _course._SeuilVitesse3) return 3;
@@ -281,13 +281,14 @@ public class Game1 : Game
     }
 
     /// <summary>
-    ///touches Escape/R, deplacement du joueur defilement, collisions avec obstacles/offres et conditions de victoire/defaite
+    ///touches Escape R deplacement du joueur defilement collisions avec obstacles et des offres et conditions de victoire et defaite
     /// </summary>
     protected override void Update(GameTime gameTime)
     {
         KeyboardState clavier = Keyboard.GetState();
         if (clavier.IsKeyDown(Keys.Escape))
         {
+            SauvegarderPartie(true);
             Exit();
         }
 
@@ -325,9 +326,12 @@ public class Game1 : Game
         {
             if (!obs.DejaTouche && _joueur.Bounds.Intersects(obs.Bounds)) {
                 obs.DejaTouche = true;
-                _vies--;
+                _vies= _vies - 1 ;
                 _offresCollectees = Math.Max(0, _offresCollectees - 1);
-
+                if (_offresIdO.Count > 0)
+                {
+                    _offresIdO.RemoveAt(_offresIdO.Count - 1);
+                }
                 if (_vies <= 0) {
                     _vies = 0;
                     _defaite = true;
@@ -335,9 +339,8 @@ public class Game1 : Game
                 break;
             }
         }
-
         foreach (Offre offre in _offres) {
-            // Une offre collectee passe EstCollectee= true (IsActive = false) et n'est plus testee
+            //une offre collectee passe EstCollectee et true IsActive=false et n'est plus testee
             if (!offre.EstCollectee && _joueur.Bounds.Intersects(offre.Bounds)) {
                 offre.EstCollectee = true;
                 _offresCollectees++;
@@ -391,11 +394,8 @@ public class Game1 : Game
         //on a ajouter ca pour garder les donner dun joueur pandant une partie donc on va sovgarder sont score et nbvies 
         SauvegarderPartie();
         base.Update(gameTime);
-        
-        
     }
-
-    private void SauvegarderPartie()
+    private void SauvegarderPartie(bool abandon = false)
     {
         if ((_victoire || _defaite) && !_partieSauvegardee)
         {
@@ -403,22 +403,43 @@ public class Game1 : Game
 
             string cheminJoueur = Path.Combine(AppContext.BaseDirectory, "XML", "joueur.xml");
             XMLManager<JoueurData> joueurManager = new XMLManager<JoueurData>();
-            JoueurData profil = joueurManager.Load(cheminJoueur);
-
+            // la pour le profile on va tester si on a pas un joueur  depuit xml on cree un par defaut pour que le code ne plante pas 
+            JoueurData profil;
+            if (File.Exists(cheminJoueur))
+            {
+                profil = joueurManager.Load(cheminJoueur);
+            }
+            else
+            {
+                profil = new JoueurData { _IdJ = "01", _Pseudo = "Joueur" };
+            }
+            
             string prochainIdP = (profil._Parties.listePartie.Count + 1).ToString("D2");
             JoueurData.Partie partie = new JoueurData.Partie { _IdP = prochainIdP };
-            partie._Statut = _victoire ? JoueurData.Partie.Statut.TERMINEE : JoueurData.Partie.Statut.ABANDONNEE;
+            
+            partie._Statut = abandon?
+                JoueurData.Partie.Statut.ABANDONNEE :
+                JoueurData.Partie.Statut.TERMINEE;
             partie._Score = _offresCollectees * 100 + (_victoire ? _vies * 50 : 0);
             partie._Duree = (int)_temps;
             partie._Progression._EpreuveCourante = _course._IdE;
             partie._Progression._ViesRestantes = _vies;
             partie._Progression.listeOffreCollectee = new List<string>(_offresIdO);
-
+            //on enregistre le resultat de la prtie deja jouer
+            if (_victoire || _defaite)
+            {
+                JoueurData.Resultat resultat = new JoueurData.Resultat();
+                resultat._Epreuve = _course._IdE;
+                resultat._Reussie = _victoire;
+                resultat._ViesPerdues = _donneesJeu._ViesInitiales - _vies;
+                resultat._Erreurs = _donneesJeu._ViesInitiales - _vies;
+                resultat._Duree = (int)_temps;
+                partie.listeResultat.Add(resultat);
+            }
             profil._Parties.listePartie.Add(partie);
             joueurManager.Save(cheminJoueur, profil);
         }
     }
-
     /// <summary>
     ///dessine a lecran le ciel et les decors et le drapeau et les offres et les obstacles et le joueur et les coeurs et la barre de progression et lecran de fin
     /// </summary>
@@ -441,28 +462,22 @@ public class Game1 : Game
         {
             _fondArbres.Draw(_spriteBatch);
         }
-
         DessinerSol();
-
         float xDrapeau = DistanceFin - _distance + 100;
         if (_flag != null && xDrapeau > -100 && xDrapeau < Largeur + 100)
         {
             _spriteBatch.Draw(_flag, new Rectangle((int)xDrapeau, SolY - 130, 65, 130), Color.White);
         }
-
-        //chaque sprite se dessine via Sprite.Draw (les elements inactifs sont ignores)
+        //chaque sprite se dessine via Sprite.Draw les elements inactifs sont ignores
         foreach (Offre offre in _offres)
         {
             offre.Draw(_spriteBatch);
         }
-
         foreach (Obstacle obs in _obstacles)
         {
             obs.Draw(_spriteBatch);
         }
-
         DessinerChat();
-
         for (int i = 0; i < _donneesJeu._ViesInitiales; i++) {
             Texture2D coeur = i < _vies ? _heartFull : _heartEmpty;
             if (coeur != null)
@@ -470,34 +485,28 @@ public class Game1 : Game
                 _spriteBatch.Draw(coeur, new Rectangle(14 + i * 34, 8, 28, 28), Color.White);
             }
         }
-
         _spriteBatch.Draw(_pixel, new Rectangle(30, 486, 790, 8), Color.Black);
         _spriteBatch.Draw(_pixel,
             new Rectangle(30, 486, (int)(790 * MathHelper.Clamp(_distance / DistanceFin, 0f, 1f)), 8),
             Color.Gold);
-
         if (_victoire || _defaite)
         {
             Color fond = _victoire ? Color.DarkGreen : Color.DarkRed;
             _spriteBatch.Draw(_pixel, new Rectangle(150, 180, 550, 100), fond * 0.85f);
         }
-
         _spriteBatch.End();
         base.Draw(gameTime);
     }
-
     /// <summary>
     ///dessine la bande de sol et repete horizontalement la texture ground selon soldecalage
     /// </summary>
     private void DessinerSol()
     {
         _spriteBatch.Draw(_pixel, new Rectangle(0, SolY, Largeur, Hauteur - SolY), Color.SandyBrown);
-
         if (_ground == null)
         {
             return;
         }
-
         Rectangle? source = null;
         if (_ground.Width == 64)
         {
@@ -511,9 +520,8 @@ public class Game1 : Game
             _spriteBatch.Draw(_ground, new Rectangle(x, SolY, largeurTuile, hauteurTuile), source, Color.White);
         }
     }
-
     /// <summary>
-    ///dessine le personnage du joueur catWalk 
+    ///dessine le personnage du joueur catwalk 
     /// </summary>
     private void DessinerChat()
     {
@@ -524,7 +532,6 @@ public class Game1 : Game
 
         _joueur.Draw(_spriteBatch);
     }
-
     /// <summary>
     ///reinitialise toutes les variables detat de partie et recree le joueur et regenere le niveau
     /// </summary>
@@ -543,7 +550,6 @@ public class Game1 : Game
         // ajouter pour sovgarder les donner du joueur 
         _partieSauvegardee = false;
         _offresIdO.Clear();
-
         //coin haut-gauche de la boite 22x34 posee sur SolY (380-34=346)
         _joueur = new Joueur(_catWalk, 100, SolY - 34, 22, 34, SolY);
         CreerNiveau();
