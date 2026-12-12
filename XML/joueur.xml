@@ -1,37 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
-<joueur xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" idJ="01" xmlns="http://www.univ-grenoble-alpes.fr/l3miage/joueur">
+<joueur xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+        idJ="01"
+        xmlns="http://www.univ-grenoble-alpes.fr/l3miage/joueur">
   <pseudo>Hero01</pseudo>
+  
   <parties>
+    
     <partie idP="01" statut="enCours">
+      
       <date>2026-06-06T12:00:00</date>
       <score>0</score>
       <duree>0</duree>
+      
       <progression>
+        
         <epreuveCourante>01</epreuveCourante>
         <viesRestantes>3</viesRestantes>
         <indicesObtenus>0</indicesObtenus>
+        
       </progression>
+      
       <resultat epreuve="01">
+        
         <reussie>false</reussie>
         <viesPerdues>0</viesPerdues>
         <erreurs>0</erreurs>
         <duree>0</duree>
-      </resultat>
-    </partie>
-    <partie idP="02" statut="terminee">
-      <date>2026-12-12T11:12:29.8625715+01:00</date>
-      <score>0</score>
-      <duree>6</duree>
-      <progression>
-        <epreuveCourante>02</epreuveCourante>
-        <viesRestantes>0</viesRestantes>
-        <indicesObtenus>0</indicesObtenus>
-      </progression>
-      <resultat epreuve="02">
-        <reussie>false</reussie>
-        <viesPerdues>3</viesPerdues>
-        <erreurs>3</erreurs>
-        <duree>6</duree>
+        
       </resultat>
     </partie>
   </parties>

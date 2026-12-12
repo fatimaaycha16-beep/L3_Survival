@@ -379,7 +379,7 @@ public class Game1 : Game
         try
         {
             string dossierProjet = ObtenirDossierProjet();
-            string cheminJoueur = Path.Combine(dossierProjet, "XML", "joueur.xml");
+            string cheminJoueur = Path.Combine(dossierProjet, "Resultats_Tests", "joueur_test.xml");
 
             XMLManager<JoueurData> joueurManager = new XMLManager<JoueurData>();
             JoueurData profil = File.Exists(cheminJoueur)
