@@ -5,20 +5,20 @@ using Microsoft.Xna.Framework.Graphics;
 namespace L3_Survival;
 
 /// <summary>
-/// Obstacle à éviter : "dossier" (immobile) ou "bug" (oscille de gauche à droite).
+///represente l obstacle a éviter: "dossier" immobile ou "bug" oscille gauche et droite
 /// </summary>
 public class Obstacle : Entity
 {
-    /// <summary>Type de l'obstacle, tel que défini dans jeu.xsd (DOSSIER ou BUG).</summary>
+    //type de l'obstacle(dossier ou bug)
     public JeuData.Obstacle.TypeObstacle TypeObstacle { get; set; }
 
-    /// <summary>Position de l'obstacle dans le monde (avant défilement).</summary>
+    //position de l'obstacle dans le monde (avant défilement)
     public float MondeX { get; set; }
 
-    /// <summary>Décalage de l'oscillation du bug.</summary>
+    //décalage de l'oscillation du bug
     public float Phase { get; set; }
 
-    /// <summary>Vrai si l'obstacle a déjà fait perdre une vie.</summary>
+    //vrai si l'obstacle a dejq fait perdre une vie
     public bool DejaTouche { get; set; }
 
     public Obstacle(Texture2D texture, Rectangle? source, float x, float y, int width, int height,
@@ -30,8 +30,8 @@ public class Obstacle : Entity
     }
 
     /// <summary>
-    /// Place l'obstacle à l'écran selon la distance parcourue.
-    /// Le bug oscille de gauche à droite, le dossier reste fixe.
+    ///place l'obstacle à l'écran selon la distance parcourue
+    ///le bug oscille de gauche a droite et le dossier reste fixe
     /// </summary>
     public void Update(GameTime gameTime, float distance, float temps, int niveau)
     {
@@ -42,7 +42,7 @@ public class Obstacle : Entity
         Position = new Vector2(x, Position.Y);
     }
 
-    /// <summary>Dessine l'obstacle, plus transparent s'il a déjà été touché.</summary>
+    //dessine l'obstacle, plus transparent s'il a deja été touché
     public override void Draw(SpriteBatch spriteBatch)
     {
         _Color = DejaTouche ? Color.White * 0.45f : Color.White;

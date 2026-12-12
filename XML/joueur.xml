@@ -193,5 +193,21 @@
         <duree>16</duree>
       </resultat>
     </partie>
+    <partie idP="12" statut="terminee">
+      <date>2026-12-12T00:29:55.4833919+01:00</date>
+      <score>0</score>
+      <duree>6</duree>
+      <progression>
+        <epreuveCourante>02</epreuveCourante>
+        <viesRestantes>0</viesRestantes>
+        <indicesObtenus>0</indicesObtenus>
+      </progression>
+      <resultat epreuve="02">
+        <reussie>false</reussie>
+        <viesPerdues>3</viesPerdues>
+        <erreurs>3</erreurs>
+        <duree>6</duree>
+      </resultat>
+    </partie>
   </parties>
 </joueur>

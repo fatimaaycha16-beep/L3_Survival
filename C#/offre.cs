@@ -4,25 +4,24 @@ using Microsoft.Xna.Framework.Graphics;
 namespace L3_Survival;
 
 /// <summary>
-/// Offre (enveloppe) a collecter/ Une offre collecte devient inactive /invisible
+///offre(enveloppe) a collecter/ Une offre collecte devient inactive/invisible
 /// </summary>
 public class Offre : Entity
 {
-    //ajout identifiant de loffre dans jeu.xml  pour enregistrer dans joueur.xml
+    //ajout identifiant de loffre dans jeu.xml pour enregistrer dans joueur.xml
     public string IdO { get; set; }
 
-    /// <summary>Libelle de loffre (poste lu dans jeu.xml)</summary>
+    //libelle de loffre(poste lu dans jeu.xml)
     public string TitreOffre { get; set; }
 
-    ///<summary>Position de loffre dans le monde (avant difilement)</summary>
+    //position de loffre dans le monde(avant difilement)
     public float MondeX { get; set; }
 
-    ///<summary>Hauteur (centre) de loffre a lecran
-    /// </summary>
+    //hauteur(centre) de loffre a lecran
     public int BaseY { get; set; }
 
-    ///<summary>Vrai si loffre a ete ramasse
-    /// </summary>
+    //vrai si loffre a ete ramasse
+    // +pratique pour l utiliser dans game1 directement 
     public bool EstCollectee
     {
         get => !IsActive;
@@ -39,10 +38,10 @@ public class Offre : Entity
         IdO = idO;
     }
 
-    ///<summary>Place loffre a lecran selon la distance parcourue
-    /// </summary>
+    //place loffre a lecran selon la distance parcourue
     public void Update(GameTime gameTime, float distance)
     {
+        //position horizontale calculee selon le defilement et hauteur 
         Position = new Vector2(MondeX - distance + 100 - Width / 2f, BaseY - Height / 2f);
     }
 }
