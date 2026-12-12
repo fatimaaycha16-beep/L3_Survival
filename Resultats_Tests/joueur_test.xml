@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<joueur xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema" idJ="01" xmlns="http://www.univ-grenoble-alpes.fr/l3miage/joueur">
+  <pseudo>Joueur</pseudo>
+  <parties>
+    <partie idP="01" statut="terminee">
+      <date>2026-12-12T11:38:39.3548382+01:00</date>
+      <score>0</score>
+      <duree>6</duree>
+      <progression>
+        <epreuveCourante>02</epreuveCourante>
+        <viesRestantes>0</viesRestantes>
+        <indicesObtenus>0</indicesObtenus>
+      </progression>
+      <resultat epreuve="02">
+        <reussie>false</reussie>
+        <viesPerdues>3</viesPerdues>
+        <erreurs>3</erreurs>
+        <duree>6</duree>
+      </resultat>
+    </partie>
+  </parties>
+</joueur>
