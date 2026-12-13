@@ -19,21 +19,18 @@
             <intro>Preparation</intro>
             <tempsParCV>30</tempsParCV>
             
-            <competences>
-                
-                <competence idC="01" piege="false" affichage="nom">
-                    <nomC>Java</nomC>
-                </competence>
-                
-                <competence idC="02" piege="false" affichage="nom">
-                    <nomC>Python</nomC>
-                </competence>
-                
-                <competence idC="03" piege="false" affichage="nom">
-                    <nomC>Sql</nomC>
-                </competence>
-                
-            </competences>
+                <competences>
+                    <competence idC="01" piege="false" affichage="logo"><nomC>Java</nomC></competence>
+                    <competence idC="02" piege="false" affichage="logo"><nomC>Python</nomC></competence>
+                    <competence idC="03" piege="false" affichage="logo"><nomC>Sql</nomC></competence>
+                    <competence idC="04" piege="false" affichage="logo"><nomC>Git</nomC></competence>
+                    <competence idC="05" piege="false" affichage="logo"><nomC>Agile</nomC></competence>
+                    <competence idC="06" piege="false" affichage="logo"><nomC>Web</nomC></competence>
+                    <competence idC="07" piege="false" affichage="logo"><nomC>Reseau</nomC></competence>
+                    <competence idC="08" piege="true"  affichage="logo"><nomC>Someil</nomC></competence>
+                    <competence idC="09" piege="true"  affichage="logo"><nomC>Sablier</nomC></competence>
+                    <competence idC="10" piege="true"  affichage="logo"><nomC>Pizza</nomC></competence>
+                </competences>
             
         </epreuve>
 
