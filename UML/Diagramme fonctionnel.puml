@@ -1,0 +1,77 @@
+@startuml
+title L3 Survival - Diagramme fonctionnel (activité)
+
+|Système|
+start
+:Charger jeu.xml (XMLManager<JeuData>);
+:Extraire Course et AtelierCV;
+
+repeat
+  |Système|
+  :Afficher le menu;
+  |Joueur|
+  if (Choix ?) then (Quitter)
+    |Système|
+    stop
+  else (Nouvelle partie)
+  endif
+
+  repeat
+    |Système|
+    :Initialiser la course\n(vies, offres, obstacles);
+    repeat
+      |Joueur|
+      :Sauter / avancer;
+      |Système|
+      :Faire défiler le niveau\n(vitesse selon le niveau);
+      if (Collision ?) then (obstacle)
+        :Perdre une vie\net une offre ramassée;
+      elseif (offre ?) then (offre)
+        :Ramasser l'offre (+1);
+      else (aucune)
+      endif
+    repeat while (Course en cours ?\n(distance < fin et vies > 0)) is (oui) not (non)
+    :Sauvegarder la partie\n(joueur.xml + exports XSLT);
+    if (Victoire ?\n(offres >= OffresMin)) then (oui)
+    else (non : défaite)
+      |Joueur|
+      :Appuyer sur R;
+    endif
+  repeat while (Défaite ?) is (oui : recommencer) not (non : victoire)
+
+  |Joueur|
+  :Appuyer sur Entrée;
+  |Système|
+  :Lancer l'épreuve 2 (atelier CV)\ncomptoir + commandes;
+
+  repeat
+    |Joueur|
+    :Choisir 3 ingrédients;
+    :Préparer le CV;
+    if (Satisfait ?) then (non)
+      :Jeter la planche;
+    else (oui)
+      :Servir le CV;
+      |Système|
+      :Vérifier le CV (ResultatCV);
+      if (REUSSI ?) then (oui)
+        :CV servis + 1;
+      else (non)
+        :Perdre une vie;
+      endif
+      :Commande suivante;
+    endif
+    note right
+      Si le chrono du CV (30 s) arrive à 0 :
+      perdre une vie et commande suivante
+    end note
+  repeat while (CV restants et vies > 0 ?) is (oui) not (non)
+
+  |Système|
+  :Afficher victoire ou échec;
+  |Joueur|
+  :Appuyer sur Entrée;
+  |Système|
+  :Retour au menu;
+repeat while (Retour au menu) is (toujours)
+@enduml

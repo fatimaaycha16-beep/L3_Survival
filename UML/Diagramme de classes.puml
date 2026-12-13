@@ -1,0 +1,140 @@
+@startuml
+title L3 Survival - Diagramme de classes (essentiel)
+skinparam classAttributeIconSize 0
+
+package "Entités" {
+  abstract class Sprite {
+    +Position : Vector2
+    +IsActive : bool
+    +Update(gameTime : GameTime) : void
+    +Draw(spriteBatch : SpriteBatch) : void
+  }
+  class Entity {
+    +Vitesse : Vector2
+    +Update(gameTime : GameTime) : void
+  }
+  class Joueur {
+    +Update(gameTime : GameTime) : void
+  }
+  class Obstacle {
+    +DejaTouche : bool
+  }
+  class Offre {
+    +TitreOffre : string
+    +EstCollectee : bool
+  }
+  Sprite <|-- Entity
+  Entity <|-- Joueur
+  Entity <|-- Obstacle
+  Entity <|-- Offre
+}
+
+package "Jeu" {
+  abstract class Game <<MonoGame>>
+  class Game1 {
+    -_vies : int
+    -_distance : float
+    +LancerCourse() : void
+    +ChangeScene(scene : Scene) : void
+    #Update(gameTime : GameTime) : void
+    #Draw(gameTime : GameTime) : void
+  }
+  Game <|-- Game1
+}
+
+package "Scènes" {
+  class SceneManager <<singleton>> {
+    +ChangeScene(scene : Scene) : void
+  }
+  abstract class Scene {
+    +LoadContent() : void
+    +Update(gameTime : GameTime) : void
+    +Draw(spriteBatch : SpriteBatch) : void
+  }
+  class MenuScene
+  class World1Trial2Scene
+  Scene <|-- MenuScene
+  Scene <|-- World1Trial2Scene
+}
+
+package "Données XML" {
+  class JeuData {
+    +_Titre : string
+    +_ViesInitiales : int
+  }
+  class Monde
+  abstract class Epreuve {
+    +_NomE : string
+  }
+  class Course
+  class AtelierCV {
+    +_TempsParCV : int
+  }
+  class Competence
+  class JoueurData {
+    +_Pseudo : string
+  }
+  class Partie {
+    +_Score : int
+  }
+  JeuData "1" *-- "0..*" Monde
+  Monde "1" *-- "0..*" Epreuve
+  Epreuve <|-- Course
+  Epreuve <|-- AtelierCV
+  AtelierCV "1" *-- "0..*" Competence
+  JoueurData "1" *-- "0..*" Partie
+}
+
+package "Épreuve 2 : Atelier CV" {
+  class EpreuveAtelierCV {
+    -_vies : int
+    -_cvServis : int
+    +/EstGagnee : bool
+    +Servir() : ResultatCV
+  }
+  class AffichageEpreuve2 {
+    +Draw(...) : void
+  }
+  class CommandeCV {
+    +Poste : string
+    +TempsRestant : float
+    +Verifier(planche : PlancheAssemblage) : ResultatCV
+  }
+  class PlancheAssemblage {
+    +EstPreparee : bool
+    +Ajouter(i : Ingredient) : bool
+  }
+  class Ingredient {
+    +Nom : string
+    +EstPiege : bool
+  }
+  enum ResultatCV {
+    REUSSI
+    PIEGE
+    MAUVAIS_INGREDIENTS
+    PAS_PREPARE
+    TEMPS_ECOULE
+  }
+  EpreuveAtelierCV "1" *-- "0..*" CommandeCV
+  EpreuveAtelierCV "1" *-- "1" PlancheAssemblage
+  EpreuveAtelierCV "1" *-- "0..*" Ingredient : comptoir
+  CommandeCV "1" o-- "0..*" Ingredient
+  PlancheAssemblage "1" o-- "0..3" Ingredient
+  CommandeCV ..> ResultatCV
+}
+
+Game1 "1" *-- "0..1" Joueur
+Game1 "1" *-- "0..*" Obstacle
+Game1 "1" *-- "0..*" Offre
+Game1 "1" *-- "1" JeuData
+Game1 ..> JoueurData : <<create>>
+Game1 --> "1" SceneManager
+SceneManager --> "0..1 courante" Scene
+Scene --> "1" Game1
+World1Trial2Scene "1" *-- "1" EpreuveAtelierCV
+World1Trial2Scene "1" *-- "1" AffichageEpreuve2
+AffichageEpreuve2 ..> EpreuveAtelierCV : <<dessine>>
+EpreuveAtelierCV ..> AtelierCV : <<use>>
+EpreuveAtelierCV ..> Course : <<use>>
+Ingredient ..> Competence : <<créé depuis>>
+@enduml

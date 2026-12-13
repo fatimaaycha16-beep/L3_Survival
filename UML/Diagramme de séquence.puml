@@ -1,0 +1,61 @@
+@startuml
+title L3 Survival - Diagramme de séquence (déroulement d'une partie)
+
+actor Joueur
+participant Game1
+participant XMLManager
+participant SceneManager
+participant MenuScene
+participant World1Trial2Scene
+participant EpreuveAtelierCV
+
+== Démarrage ==
+Game1 -> XMLManager : Load("jeu.xml")
+XMLManager --> Game1 : JeuData
+Game1 -> Game1 : ExtraireCourse() et ExtraireAtelierCV()
+Game1 -> SceneManager : ChangeScene(new MenuScene)
+SceneManager -> MenuScene : LoadContent()
+
+== Menu ==
+Joueur -> MenuScene : clic ou Entrée sur NOUVELLE PARTIE
+MenuScene -> Game1 : LancerCourse()
+Game1 -> SceneManager : ChangeScene(null)
+Game1 -> Game1 : Recommencer()
+
+== Épreuve 1 : la course ==
+loop à chaque image, tant que la course n'est pas finie
+  Joueur -> Game1 : touches (sauter, avancer)
+  Game1 -> Game1 : Update (défilement, collisions, offres, vies)
+end
+
+alt victoire ou défaite
+  Game1 -> XMLManager : Load("joueur.xml") puis Save("joueur.xml")
+  note right : nouvelle Partie ajoutée au JoueurData
+  Game1 -> Game1 : GenererExportsXslt (3 transformations)
+end
+
+alt défaite
+  Joueur -> Game1 : touche R
+  Game1 -> Game1 : Recommencer()
+else victoire
+  Joueur -> Game1 : touche Entrée
+  Game1 -> SceneManager : ChangeScene(new World1Trial2Scene)
+  SceneManager -> World1Trial2Scene : LoadContent()
+  World1Trial2Scene -> EpreuveAtelierCV : new(atelier, course, vies)
+end
+
+== Épreuve 2 : atelier CV ==
+loop tant qu'il reste des CV à servir et des vies
+  Joueur -> World1Trial2Scene : clic sur un ingrédient
+  World1Trial2Scene -> EpreuveAtelierCV : ChoisirIngredient(ingredient)
+  Joueur -> World1Trial2Scene : clic sur Préparer
+  World1Trial2Scene -> EpreuveAtelierCV : Preparer()
+  Joueur -> World1Trial2Scene : clic sur Servir
+  World1Trial2Scene -> EpreuveAtelierCV : Servir()
+  EpreuveAtelierCV --> World1Trial2Scene : ResultatCV
+end
+
+World1Trial2Scene -> World1Trial2Scene : afficher victoire ou échec
+Joueur -> World1Trial2Scene : touche Entrée
+World1Trial2Scene -> Game1 : ChangeScene(new MenuScene)
+@enduml

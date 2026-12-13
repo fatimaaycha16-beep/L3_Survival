@@ -1,0 +1,56 @@
+@startuml
+title L3 Survival - Diagramme de cas d'utilisation
+left to right direction
+
+actor Joueur
+actor "Fichiers XML\n(jeu.xml, joueur.xml)" as XML <<système>>
+
+note "Précondition de l'épreuve 2 :\népreuve 1 gagnée\n(offres ramassées >= OffresMin)" as N1
+
+rectangle "L3 Survival" {
+  usecase "Lancer une nouvelle partie" as UC_New
+  usecase "Quitter le jeu" as UC_Quit
+  usecase "Abandonner (Échap, à tout moment)" as UC_Aband
+  usecase "Sauvegarder la partie" as UC_Save
+  usecase "Charger la configuration" as UC_Conf
+
+  usecase "Jouer l'épreuve 1 (course)" as UC_E1
+  usecase "Sauter" as UC_Jump
+  usecase "Éviter un obstacle" as UC_Obs
+  usecase "Ramasser une offre" as UC_Offre
+  usecase "Recommencer la course (touche R)" as UC_Rec
+
+  usecase "Jouer l'épreuve 2 (atelier CV)" as UC_E2
+  usecase "Choisir un ingrédient" as UC_Choisir
+  usecase "Préparer le CV" as UC_Prep
+  usecase "Servir le CV" as UC_Servir
+  usecase "Jeter la planche" as UC_Jeter
+  usecase "Revenir au menu (Entrée)" as UC_Menu
+}
+
+Joueur --> UC_New
+Joueur --> UC_Quit
+Joueur --> UC_Aband
+Joueur --> UC_E1
+Joueur --> UC_Rec
+Joueur --> UC_E2
+
+UC_New ..> UC_Conf : <<include>>
+UC_Aband ..> UC_Save : <<include>>
+UC_E1 ..> UC_Save : <<include>>
+UC_E1 ..> UC_Jump : <<include>>
+UC_E1 ..> UC_Obs : <<include>>
+UC_E1 ..> UC_Offre : <<include>>
+UC_Rec ..> UC_E1 : <<extend>>\n(après victoire ou défaite)
+
+UC_E2 ..> UC_Choisir : <<include>>
+UC_E2 ..> UC_Prep : <<include>>
+UC_E2 ..> UC_Servir : <<include>>
+UC_Jeter ..> UC_E2 : <<extend>>
+UC_Menu ..> UC_E2 : <<extend>>\n(fin de l'épreuve)
+
+UC_Save --> XML
+UC_Conf --> XML
+
+N1 .. UC_E2
+@enduml
