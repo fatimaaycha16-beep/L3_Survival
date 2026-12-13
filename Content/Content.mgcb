@@ -106,3 +106,86 @@
 /processor:TextureProcessor
 /processorParam:ColorKeyEnabled=False
 /build:cat_walk_side.png
+
+#begin Epreuve2/bug.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/build:Epreuve2/bug.png
+
+#begin Epreuve2/cloud.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/build:Epreuve2/cloud.png
+
+#begin Epreuve2/git.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/build:Epreuve2/git.png
+
+#begin Epreuve2/java.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/build:Epreuve2/java.png
+
+#begin Epreuve2/pizza.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/build:Epreuve2/pizza.png
+
+#begin Epreuve2/python.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/build:Epreuve2/python.png
+
+#begin Epreuve2/reseau.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/build:Epreuve2/reseau.png
+
+#begin Epreuve2/sablier.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/build:Epreuve2/sablier.png
+
+#begin Epreuve2/someil.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/build:Epreuve2/someil.png
+
+#begin Epreuve2/sql.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/build:Epreuve2/sql.png
+
+#begin Epreuve2/web.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyEnabled=False
+/build:Epreuve2/web.png
+
+#begin Fonts/GameFont.spritefont
+/importer:FontDescriptionImporter
+/processor:FontDescriptionProcessor
+/build:Fonts/GameFont.spritefont
+
+#begin Assets/Backgrounds/Menu.png
+/importer:TextureImporter
+/processor:TextureProcessor
+/processorParam:ColorKeyColor=255,0,255,255
+/processorParam:ColorKeyEnabled=True
+/processorParam:GenerateMipmaps=False
+/processorParam:PremultiplyAlpha=True
+/processorParam:ResizeToPowerOfTwo=False
+/processorParam:MakeSquare=False
+/processorParam:TextureFormat=Color
+/build:Assets/Backgrounds/Menu.png

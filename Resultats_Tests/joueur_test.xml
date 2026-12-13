@@ -18,5 +18,42 @@
         <duree>6</duree>
       </resultat>
     </partie>
+    <partie idP="02" statut="terminee">
+      <date>2026-12-13T18:41:10.1522414+01:00</date>
+      <score>200</score>
+      <duree>15</duree>
+      <progression>
+        <epreuveCourante>02</epreuveCourante>
+        <viesRestantes>0</viesRestantes>
+        <offreCollectee>14</offreCollectee>
+        <offreCollectee>16</offreCollectee>
+        <indicesObtenus>0</indicesObtenus>
+      </progression>
+      <resultat epreuve="02">
+        <reussie>false</reussie>
+        <viesPerdues>3</viesPerdues>
+        <erreurs>3</erreurs>
+        <duree>15</duree>
+      </resultat>
+    </partie>
+    <partie idP="03" statut="terminee">
+      <date>2026-12-13T18:41:34.3161061+01:00</date>
+      <score>350</score>
+      <duree>16</duree>
+      <progression>
+        <epreuveCourante>02</epreuveCourante>
+        <viesRestantes>1</viesRestantes>
+        <offreCollectee>10</offreCollectee>
+        <offreCollectee>13</offreCollectee>
+        <offreCollectee>16</offreCollectee>
+        <indicesObtenus>0</indicesObtenus>
+      </progression>
+      <resultat epreuve="02">
+        <reussie>true</reussie>
+        <viesPerdues>2</viesPerdues>
+        <erreurs>2</erreurs>
+        <duree>16</duree>
+      </resultat>
+    </partie>
   </parties>
 </joueur>
