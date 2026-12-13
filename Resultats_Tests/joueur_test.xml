@@ -55,5 +55,170 @@
         <duree>16</duree>
       </resultat>
     </partie>
+    <partie idP="04" statut="terminee">
+      <date>2026-12-13T19:01:27.9213693+01:00</date>
+      <score>200</score>
+      <duree>18</duree>
+      <progression>
+        <epreuveCourante>02</epreuveCourante>
+        <viesRestantes>1</viesRestantes>
+        <offreCollectee>10</offreCollectee>
+        <offreCollectee>16</offreCollectee>
+        <indicesObtenus>0</indicesObtenus>
+      </progression>
+      <resultat epreuve="02">
+        <reussie>false</reussie>
+        <viesPerdues>2</viesPerdues>
+        <erreurs>2</erreurs>
+        <duree>18</duree>
+      </resultat>
+    </partie>
+    <partie idP="05" statut="terminee">
+      <date>2026-12-13T19:01:43.4267652+01:00</date>
+      <score>100</score>
+      <duree>10</duree>
+      <progression>
+        <epreuveCourante>02</epreuveCourante>
+        <viesRestantes>0</viesRestantes>
+        <offreCollectee>10</offreCollectee>
+        <indicesObtenus>0</indicesObtenus>
+      </progression>
+      <resultat epreuve="02">
+        <reussie>false</reussie>
+        <viesPerdues>3</viesPerdues>
+        <erreurs>3</erreurs>
+        <duree>10</duree>
+      </resultat>
+    </partie>
+    <partie idP="06" statut="terminee">
+      <date>2026-12-13T19:01:59.5765388+01:00</date>
+      <score>450</score>
+      <duree>14</duree>
+      <progression>
+        <epreuveCourante>02</epreuveCourante>
+        <viesRestantes>1</viesRestantes>
+        <offreCollectee>10</offreCollectee>
+        <offreCollectee>11</offreCollectee>
+        <offreCollectee>13</offreCollectee>
+        <offreCollectee>17</offreCollectee>
+        <indicesObtenus>0</indicesObtenus>
+      </progression>
+      <resultat epreuve="02">
+        <reussie>true</reussie>
+        <viesPerdues>2</viesPerdues>
+        <erreurs>2</erreurs>
+        <duree>14</duree>
+      </resultat>
+    </partie>
+    <partie idP="07" statut="terminee">
+      <date>2026-12-13T19:55:42.230576+01:00</date>
+      <score>600</score>
+      <duree>14</duree>
+      <progression>
+        <epreuveCourante>02</epreuveCourante>
+        <viesRestantes>2</viesRestantes>
+        <offreCollectee>10</offreCollectee>
+        <offreCollectee>11</offreCollectee>
+        <offreCollectee>13</offreCollectee>
+        <offreCollectee>16</offreCollectee>
+        <offreCollectee>17</offreCollectee>
+        <indicesObtenus>0</indicesObtenus>
+      </progression>
+      <resultat epreuve="02">
+        <reussie>true</reussie>
+        <viesPerdues>1</viesPerdues>
+        <erreurs>1</erreurs>
+        <duree>14</duree>
+      </resultat>
+    </partie>
+    <partie idP="08" statut="terminee">
+      <date>2026-12-13T20:52:59.7370913+01:00</date>
+      <score>650</score>
+      <duree>14</duree>
+      <progression>
+        <epreuveCourante>02</epreuveCourante>
+        <viesRestantes>3</viesRestantes>
+        <offreCollectee>10</offreCollectee>
+        <offreCollectee>11</offreCollectee>
+        <offreCollectee>13</offreCollectee>
+        <offreCollectee>14</offreCollectee>
+        <offreCollectee>16</offreCollectee>
+        <indicesObtenus>0</indicesObtenus>
+      </progression>
+      <resultat epreuve="02">
+        <reussie>true</reussie>
+        <viesPerdues>0</viesPerdues>
+        <erreurs>0</erreurs>
+        <duree>14</duree>
+      </resultat>
+    </partie>
+    <partie idP="09" statut="terminee">
+      <date>2026-12-13T21:23:20.3965178+01:00</date>
+      <score>100</score>
+      <duree>13</duree>
+      <progression>
+        <epreuveCourante>02</epreuveCourante>
+        <viesRestantes>0</viesRestantes>
+        <offreCollectee>10</offreCollectee>
+        <indicesObtenus>0</indicesObtenus>
+      </progression>
+      <resultat epreuve="02">
+        <reussie>false</reussie>
+        <viesPerdues>3</viesPerdues>
+        <erreurs>3</erreurs>
+        <duree>13</duree>
+      </resultat>
+    </partie>
+    <partie idP="10" statut="terminee">
+      <date>2026-12-13T21:23:39.2983419+01:00</date>
+      <score>350</score>
+      <duree>16</duree>
+      <progression>
+        <epreuveCourante>02</epreuveCourante>
+        <viesRestantes>1</viesRestantes>
+        <offreCollectee>10</offreCollectee>
+        <offreCollectee>13</offreCollectee>
+        <offreCollectee>16</offreCollectee>
+        <indicesObtenus>0</indicesObtenus>
+      </progression>
+      <resultat epreuve="02">
+        <reussie>true</reussie>
+        <viesPerdues>2</viesPerdues>
+        <erreurs>2</erreurs>
+        <duree>16</duree>
+      </resultat>
+    </partie>
+    <partie idP="11" statut="terminee">
+      <date>2026-12-13T21:44:21.2902008+01:00</date>
+      <score>0</score>
+      <duree>6</duree>
+      <progression>
+        <epreuveCourante>02</epreuveCourante>
+        <viesRestantes>0</viesRestantes>
+        <indicesObtenus>0</indicesObtenus>
+      </progression>
+      <resultat epreuve="02">
+        <reussie>false</reussie>
+        <viesPerdues>3</viesPerdues>
+        <erreurs>3</erreurs>
+        <duree>6</duree>
+      </resultat>
+    </partie>
+    <partie idP="12" statut="terminee">
+      <date>2026-12-13T21:45:58.1899001+01:00</date>
+      <score>0</score>
+      <duree>6</duree>
+      <progression>
+        <epreuveCourante>02</epreuveCourante>
+        <viesRestantes>0</viesRestantes>
+        <indicesObtenus>0</indicesObtenus>
+      </progression>
+      <resultat epreuve="02">
+        <reussie>false</reussie>
+        <viesPerdues>3</viesPerdues>
+        <erreurs>3</erreurs>
+        <duree>6</duree>
+      </resultat>
+    </partie>
   </parties>
 </joueur>

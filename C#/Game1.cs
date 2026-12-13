@@ -263,21 +263,7 @@ public class Game1 : Game
 
         Window.Title = _donneesJeu._Titre;
         //police partager avec les scenes
-        // [MODIF] AVANT : _font = Content.Load<SpriteFont>("Fonts/GameFont");  (sans protection)
-        // APRES : meme chargement dans un try/catch, comme ChargerImage au-dessus.
-        // POURQUOI : si Fonts/GameFont n'est pas dans Content.mgcb, Load lance ContentLoadException.
-        // Le jeu est WinExe : aucun message, la fenetre se ferme. Avec le try/catch _font vaut null
-        // et les scenes (MenuScene, Scene.EcrireCentre...) n'ecrivent simplement pas de texte.
-        // Le VRAI correctif est d'ajouter la police dans Content.mgcb (voir explications).
-        try
-        {
-            _font = Content.Load<SpriteFont>("Fonts/GameFont");
-        }
-        catch
-        {
-            _font = null;
-            Console.WriteLine("[POLICE MANQUANTE] Fonts/GameFont");
-        }
+        _font = Content.Load<SpriteFont>("Fonts/GameFont");
         //les textures sont chargees donc  on peut creer le joueur et le niveau
         Recommencer();
         //il demarre sur le menu et La course reste preparer par Recommencer() elle demarre quand le menu appelle LancerCourse()
@@ -596,13 +582,6 @@ public class Game1 : Game
         _spriteBatch.Begin(samplerState: SamplerState.PointClamp);
         if (_sceneManager.CurrentScene != null)
         {
-            // [MODIF] BUG CORRIGE (c'est lui qui fermait le jeu au menu) :
-            // AVANT : ici on refaisait   GraphicsDevice.Clear(Color.Black);  _spriteBatch.Begin(...);
-            //         alors que Begin(...) venait deja d'etre appele 2 lignes plus haut.
-            //         MonoGame interdit deux Begin sans End entre les deux : InvalidOperationException
-            //         des la premiere image du menu, et comme le jeu est WinExe la fenetre se ferme sans message.
-            // APRES : on supprime ce 2e Clear/Begin ; le lot ouvert en haut de Draw sert aux scenes,
-            //         qui dessinent elles-memes leur fond (Scene ne fait jamais Begin/End).
             _sceneManager.Draw(_spriteBatch);
             _spriteBatch.End();
             base.Draw(gameTime);

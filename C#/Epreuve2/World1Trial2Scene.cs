@@ -6,7 +6,7 @@ using L3_Survival.scene;
 namespace L3_Survival.Epreuve2;
 
 /// <summary>
-/// Scène de l'épreuve 2 (atelier CV) : relie la logique (EpreuveAtelierCV) et l'affichage (AffichageEpreuve2).
+/// scene de l epreuve2(atelier CV) relie la logique(epreuveAtelierCV) et l'affichage(affichageEpreuve2)
 /// </summary>
 public class World1Trial2Scene : Scene
 {
@@ -14,9 +14,10 @@ public class World1Trial2Scene : Scene
     private AffichageEpreuve2 _affichage;
     private MouseState _ancienneSouris;
     private KeyboardState _ancienClavier;
+    // message de retour affiche en bas apres une action, resultat d'un CV servi par ex
     private string _messageEtat;
 
-    // AJOUT : fin d'épreuve gérée dans la scène (gagnée ou perdue), on attend Entrée pour revenir au menu
+    //fin d épreuve gérée dans la scene (gagnée/perdue)
     private bool _terminee;
     private bool _gagnee;
 
@@ -26,27 +27,31 @@ public class World1Trial2Scene : Scene
         _messageEtat = "";
     }
 
+    //// <summary>
+    /// initialise l'atelier CV a partir des donnees xml et charge les logos du comptoir
+    /// </summary>
     public override void LoadContent()
     {
         JeuData.AtelierCV atelier = Game._AtelierCV;
         JeuData.Course course = Game._Course;
 
-        // la création de l'épreuve se fait seulement si le XML contient les données
+        // la création de l épreuve se fait seulement si le xml contient les données
         if (atelier != null && course != null)
         {
-            // note : on reprend les vies restantes de la course (Game._Vies)
+            //on reprend les vies restantes de la course
             _epreuve = new EpreuveAtelierCV(atelier, course, Game._Vies);
-
-            // AJOUT : AVANT ChargerLogos n'était jamais appelée, donc aucun logo ne s'affichait.
+            //affiche le logo 
             _affichage.ChargerLogos(Game.Content, _epreuve.Comptoir);
         }
         _ancienneSouris = Mouse.GetState();
         _ancienClavier = Keyboard.GetState();
     }
-
+    
+    /// <summary>
+    ///met a jour le etat de l'epreuve a fonction des appuis clavier
+    /// </summary>
     public override void Update(GameTime gameTime)
     {
-        // CHANGÉ : AVANT Game.RetourCourse() ; APRÈS Game.LancerCourse() (même rôle, nom plus clair)
         if (_epreuve == null)
         {
             Game.LancerCourse();
@@ -61,20 +66,19 @@ public class World1Trial2Scene : Scene
         _ancienClavier = clavier;
         _ancienneSouris = souris;
 
-        // CHANGÉ : AVANT une TransitionScene puis new MenuScene(Game) ; cette classe a été supprimée.
-        // APRÈS : on affiche le message dans cette scène et Entrée ramène au menu.
+        //une fois l epreuve finie seule la touche Entree permet de revenir au menu
         if (_terminee)
         {
             if (entree)
-                Game.ChangeScene(new MenuScene(Game));   // dernière instruction de la méthode
+            {
+                Game.ChangeScene(new MenuScene(Game));
+            }
             return;
         }
 
         float dt = (float)gameTime.ElapsedGameTime.TotalSeconds;
         _epreuve.MettreAJour(dt);
 
-        // CHANGÉ : EstGagnee() et EstPerdue() sont devenues des propriétés (sans parenthèses),
-        // comme EstPleine et EstPreparee de la planche.
         if (_epreuve.EstGagnee)
         {
             _terminee = true;
@@ -88,11 +92,10 @@ public class World1Trial2Scene : Scene
             return;
         }
 
-        if (clic)
+        if(clic)
         {
-            Point pos = souris.Position;
-
-            // clic sur un ingrédient du comptoir
+            Point pos = souris.Position; 
+            //clic sur un ingrédient du comptoir et le selectionne
             for (int i = 0; i < _epreuve.Comptoir.Count; i++)
             {
                 Rectangle carte = _affichage.RectangleCarte(i);
@@ -102,6 +105,8 @@ public class World1Trial2Scene : Scene
                     return;
                 }
             }
+            
+            //actions des boutons de latelier
             if (_affichage.BoutonPreparer.Contains(pos))
             {
                 _epreuve.Preparer();
@@ -117,11 +122,12 @@ public class World1Trial2Scene : Scene
             }
         }
     }
-
+    
+    /// <summary>
+    ///dessine l atelier CV et le message d'etat et l'ecran de fin si l'epreuve est terminee.
+    /// </summary>
     public override void Draw(SpriteBatch spriteBatch)
     {
-        // CHANGÉ : AVANT GraphicsDevice.Clear(...) ; Scene n'a pas de GraphicsDevice.
-        // APRÈS : on dessine un rectangle plein avec le pixel de Game1.
         spriteBatch.Draw(Game._Pixel, new Rectangle(0, 0, Game1.Largeur, Game1.Hauteur), new Color(22, 20, 28));
 
         _affichage.Draw(spriteBatch, Game._Pixel, Game._Font, _epreuve);
@@ -131,7 +137,7 @@ public class World1Trial2Scene : Scene
             spriteBatch.DrawString(Game._Font, _messageEtat, new Vector2(60, Game1.Hauteur - 40), Color.Yellow);
         }
 
-        // AJOUT : écran de fin d'épreuve
+        //ecran de fin d'epreuve
         if (_terminee)
         {
             spriteBatch.Draw(Game._Pixel, new Rectangle(0, 0, Game1.Largeur, Game1.Hauteur), Color.Black * 0.7f);
